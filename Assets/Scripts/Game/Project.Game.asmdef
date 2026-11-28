@@ -6,7 +6,9 @@
         "Project.Common",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "Unity.InputSystem"
+        "Unity.InputSystem",
+        "ScratchCard",
+        "DOTween.Modules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],

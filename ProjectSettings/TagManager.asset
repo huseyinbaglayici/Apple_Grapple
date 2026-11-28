@@ -14,6 +14,11 @@ TagManager:
   - 
   - 
   - 
+  - UnitCollider
+  - UnitTrigger
+  - 
+  - 
+  - HitboxTrigger
   - 
   - 
   - 
@@ -21,22 +26,17 @@ TagManager:
   - 
   - 
   - 
+  - PickupItemMagnetTrigger
+  - 
+  - PickupItemTrigger
   - 
   - 
   - 
   - 
   - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
-  - 
+  - Enemy
+  - Weapons
+  - Player
   m_SortingLayers:
   - name: Background
     uniqueID: 1047341799

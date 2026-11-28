@@ -3,7 +3,9 @@
     "rootNamespace": "Project.Common",
     "references": [
         "Project.Core",
-        "UnityEngine.UI"
+        "UnityEngine.UI",
+        "Unity.TextMeshPro",
+        "DOTween.Modules"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
