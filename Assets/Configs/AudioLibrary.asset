@@ -14,11 +14,40 @@ MonoBehaviour:
   m_EditorClassIdentifier: Project.Core::Project.Core.Audio.AudioLibrary
   _entries:
   - Id: ui_click
-    Clip: {fileID: 0}
+    Clips: []
     Volume: 1
+    PitchRange: {x: 1, y: 1}
   - Id: music_menu
-    Clip: {fileID: 0}
+    Clips: []
     Volume: 1
+    PitchRange: {x: 1, y: 1}
   - Id: music_gameplay
-    Clip: {fileID: 0}
+    Clips: []
     Volume: 1
+    PitchRange: {x: 1, y: 1}
+  - Id: sword_clash
+    Clips:
+    - {fileID: 8300000, guid: f8328da5db5cbcf4fa14f2b8fa11122f, type: 3}
+    Volume: 1
+    PitchRange: {x: 1, y: 1}
+  - Id: unit_hit
+    Clips:
+    - {fileID: 8300000, guid: e32991b16be92374c8aa822a381e9723, type: 3}
+    - {fileID: 8300000, guid: 94620f201503ba44cb4650888778eb52, type: 3}
+    - {fileID: 8300000, guid: 7d22fbabd7ff1ab4b88208c18e4f6d9d, type: 3}
+    - {fileID: 8300000, guid: 92321a5e3c29b7448b26abd01299d4ea, type: 3}
+    - {fileID: 8300000, guid: bf848575a98e21047be4682b73721c99, type: 3}
+    - {fileID: 8300000, guid: ef9a3a6cd2ad03b499831297d0e11205, type: 3}
+    - {fileID: 8300000, guid: 93a241266def8264e8ef4851be8ef0c2, type: 3}
+    - {fileID: 8300000, guid: fbdcb055a1f540f4d8442b4c07468bae, type: 3}
+    Volume: 1
+    PitchRange: {x: 0.8, y: 1.15}
+  - Id: sword_pickup
+    Clips:
+    - {fileID: 8300000, guid: 7c43b64eea780f84a9b73943be537659, type: 3}
+    - {fileID: 8300000, guid: 4c2588c75d065f54ab9fb5334da178a9, type: 3}
+    - {fileID: 8300000, guid: b97ed295b1869b245b214277c661a767, type: 3}
+    - {fileID: 8300000, guid: 744e41e766861fb4baaf54870dfd09ee, type: 3}
+    - {fileID: 8300000, guid: 692bca253fb1f814f8df20b9bf6f64cb, type: 3}
+    Volume: 1
+    PitchRange: {x: 0.9, y: 1.05}

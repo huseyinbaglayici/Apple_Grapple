@@ -6,17 +6,12 @@ using Object = UnityEngine.Object;
 
 namespace Project.Core.Pooling
 {
-    /// <summary>Optional callbacks for any component on a pooled object or its children.</summary>
     public interface IPoolable
     {
         void OnSpawn();
         void OnDespawn();
     }
 
-    /// <summary>
-    /// One Unity <see cref="ObjectPool{T}"/> per prefab, created on first use. Instances are kept under
-    /// the pool root in the Starter scene, so unloading a content scene never destroys them.
-    /// </summary>
     public sealed class PoolService : IDisposable
     {
         private readonly Transform _root;
@@ -25,12 +20,8 @@ namespace Project.Core.Pooling
         private readonly Dictionary<GameObject, IPoolable[]> _callbacks = new();
         private readonly List<GameObject> _buffer = new();
 
-        public PoolService(Transform root)
-        {
-            _root = root;
-        }
+        public PoolService(Transform root) => _root = root;
 
-        /// <summary>Makes sure at least <paramref name="count"/> instances exist, e.g. when a level starts.</summary>
         public void Prewarm(GameObject prefab, int count)
         {
             var pool = GetPool(prefab);
@@ -74,7 +65,6 @@ namespace Project.Core.Pooling
             Object.Destroy(go);
         }
 
-        /// <summary>Returns every spawned object, e.g. when a level ends or the scene changes.</summary>
         public void DespawnAll()
         {
             _buffer.Clear();
@@ -82,15 +72,16 @@ namespace Project.Core.Pooling
             foreach (var go in _buffer)
             {
                 _spawned.Remove(go, out var pool);
-                if (go == null) _callbacks.Remove(go); // destroyed from outside the pool
+                if (go == null) _callbacks.Remove(go);
                 else Release(go, pool);
             }
+
             _buffer.Clear();
         }
 
         public void Dispose()
         {
-            DespawnAll();
+            _spawned.Clear();
             foreach (var pool in _pools.Values) pool.Clear();
             _pools.Clear();
             _callbacks.Clear();

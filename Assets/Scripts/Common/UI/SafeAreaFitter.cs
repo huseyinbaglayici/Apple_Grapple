@@ -2,10 +2,9 @@ using UnityEngine;
 
 namespace Project.Common.UI
 {
-    /// <summary>Fits this RectTransform to Screen.safeArea (notches, rounded corners, home bar).</summary>
     [ExecuteAlways]
     [RequireComponent(typeof(RectTransform))]
-    public sealed class SafeArea : MonoBehaviour
+    public sealed class SafeAreaFitter : MonoBehaviour
     {
         private RectTransform _rect;
         private Rect _applied;
@@ -24,19 +23,12 @@ namespace Project.Common.UI
 
         private void Apply()
         {
-            var area = Screen.safeArea;
-            _applied = area;
+            _applied = Screen.safeArea;
             _screen = new Vector2Int(Screen.width, Screen.height);
-            if (Screen.width <= 0 || Screen.height <= 0) return;
+            if (_screen.x <= 0 || _screen.y <= 0) return;
 
-            var min = area.position;
-            var max = area.position + area.size;
-            min.x /= Screen.width;
-            min.y /= Screen.height;
-            max.x /= Screen.width;
-            max.y /= Screen.height;
-            _rect.anchorMin = min;
-            _rect.anchorMax = max;
+            _rect.anchorMin = _applied.min / (Vector2)_screen;
+            _rect.anchorMax = _applied.max / (Vector2)_screen;
             _rect.offsetMin = Vector2.zero;
             _rect.offsetMax = Vector2.zero;
         }

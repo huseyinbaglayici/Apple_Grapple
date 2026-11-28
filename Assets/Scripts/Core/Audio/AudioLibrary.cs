@@ -4,19 +4,22 @@ using UnityEngine;
 
 namespace Project.Core.Audio
 {
-    /// <summary>
-    /// Maps string ids ("ui_click", "music_menu") to clips so code never references clips directly.
-    /// An entry may exist without a clip yet: it documents a sound the game expects and plays nothing.
-    /// </summary>
     [CreateAssetMenu(menuName = "Project/Audio Library", fileName = "AudioLibrary")]
     public sealed class AudioLibrary : ScriptableObject
     {
         [Serializable]
-        public struct Entry
+        public sealed class Entry
         {
             public string Id;
-            public AudioClip Clip;
-            [Range(0f, 1f)] public float Volume;
+            [Tooltip("One is picked at random each time it plays.")]
+            public AudioClip[] Clips = Array.Empty<AudioClip>();
+            [Range(0f, 1f)] public float Volume = 1f;
+            [Tooltip("Random pitch per play; (1, 1) keeps the original.")]
+            public Vector2 PitchRange = Vector2.one;
+
+            public bool HasClip => Clips.Length > 0 && Clips[0] != null;
+            public AudioClip PickClip() => Clips[UnityEngine.Random.Range(0, Clips.Length)];
+            public float PickPitch() => UnityEngine.Random.Range(PitchRange.x, PitchRange.y);
         }
 
         [SerializeField] private List<Entry> _entries = new();

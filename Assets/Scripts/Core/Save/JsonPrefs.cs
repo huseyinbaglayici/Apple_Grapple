@@ -3,12 +3,11 @@ using UnityEngine;
 
 namespace Project.Core.Save
 {
-    /// <summary>Stores small [Serializable] models as JSON in PlayerPrefs. A missing or corrupt entry loads as a new model.</summary>
     public static class JsonPrefs
     {
         public static T Load<T>(string key) where T : new()
         {
-            var json = PlayerPrefs.GetString(key, string.Empty);
+            var json = PlayerPrefs.GetString(key);
             if (string.IsNullOrEmpty(json)) return new T();
             try
             {

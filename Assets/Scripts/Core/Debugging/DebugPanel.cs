@@ -5,13 +5,20 @@ using UnityEngine.InputSystem;
 
 namespace Project.Core.Debugging
 {
-    /// <summary>
-    /// Lightweight in-game debug overlay (development builds and Editor only).
-    /// Shows FPS and frame time; open the panel with F1 or a three-finger tap.
-    /// Features add their own buttons: DebugPanel.AddAction("Win level", () => ...).
-    /// </summary>
     public sealed class DebugPanel : MonoBehaviour
     {
+        private const float FpsRefreshInterval = 0.5f;
+        private const float GoodFps = 55f;
+        private const float OkFps = 30f;
+        private const float ReferenceDpi = 160f;
+        private const int ToggleTouchCount = 3;
+        private const int FontSize = 14;
+        private const float Margin = 8f;
+        private const float FpsLabelWidth = 160f;
+        private const float FpsLabelHeight = 22f;
+        private const float ButtonHeight = 40f;
+        private const float PanelHeightShare = 0.6f;
+
         private static readonly List<(string Label, Action Action)> Actions = new();
 
         [SerializeField] private bool _showFps = true;
@@ -20,15 +27,18 @@ namespace Project.Core.Debugging
         private float _fpsTimer;
         private int _frames;
         private float _fps;
-        private GUIStyle _label;
+        private string _fpsText;
+        private GUIStyle _labelStyle;
         private Vector2 _scroll;
 
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         public static void AddAction(string label, Action action)
         {
             RemoveAction(label);
             Actions.Add((label, action));
         }
 
+        [System.Diagnostics.Conditional("UNITY_EDITOR"), System.Diagnostics.Conditional("DEVELOPMENT_BUILD")]
         public static void RemoveAction(string label) => Actions.RemoveAll(a => a.Label == label);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
@@ -45,9 +55,10 @@ namespace Project.Core.Debugging
         {
             _frames++;
             _fpsTimer += Time.unscaledDeltaTime;
-            if (_fpsTimer >= 0.5f)
+            if (_fpsTimer >= FpsRefreshInterval)
             {
                 _fps = _frames / _fpsTimer;
+                _fpsText = $"{_fps:0} FPS";
                 _frames = 0;
                 _fpsTimer = 0f;
             }
@@ -56,37 +67,38 @@ namespace Project.Core.Debugging
             if (keyboard != null && keyboard.f1Key.wasPressedThisFrame) _open = !_open;
 
             var touch = Touchscreen.current;
-            if (touch != null && touch.touches.Count > 2 && touch.touches[2].press.wasPressedThisFrame) _open = !_open;
+            if (touch != null && touch.touches.Count >= ToggleTouchCount && touch.touches[ToggleTouchCount - 1].press.wasPressedThisFrame) _open = !_open;
         }
 
         private void OnGUI()
         {
-            var scale = Mathf.Max(1f, Screen.dpi / 160f);
+            var scale = Mathf.Max(1f, Screen.dpi / ReferenceDpi);
             GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1f));
-            _label ??= new GUIStyle(GUI.skin.label) { fontSize = 14, fontStyle = FontStyle.Bold };
+            _labelStyle ??= new GUIStyle(GUI.skin.label) { fontSize = FontSize, fontStyle = FontStyle.Bold };
 
             if (_showFps)
             {
-                _label.normal.textColor = _fps >= 55 ? Color.green : _fps >= 30 ? Color.yellow : Color.red;
-                GUI.Label(new Rect(8, 8, 160, 22), $"{_fps:0} FPS", _label);
+                _labelStyle.normal.textColor = _fps >= GoodFps ? Color.green : _fps >= OkFps ? Color.yellow : Color.red;
+                GUI.Label(new Rect(Margin, Margin, FpsLabelWidth, FpsLabelHeight), _fpsText, _labelStyle);
             }
 
             if (!_open) return;
 
-            var width = Screen.width / scale - 16f;
-            var height = Screen.height / scale * 0.6f;
-            GUILayout.BeginArea(new Rect(8, 36, width, height), GUI.skin.box);
+            var width = Screen.width / scale - Margin * 2f;
+            var height = Screen.height / scale * PanelHeightShare;
+            GUILayout.BeginArea(new Rect(Margin, Margin * 2f + FpsLabelHeight, width, height), GUI.skin.box);
             GUILayout.Label($"Debug  |  {Application.version}  |  {SystemInfo.deviceModel}");
             _showFps = GUILayout.Toggle(_showFps, "Show FPS");
             _scroll = GUILayout.BeginScrollView(_scroll);
             foreach (var (label, action) in Actions)
             {
-                if (!GUILayout.Button(label, GUILayout.Height(40))) continue;
+                if (!GUILayout.Button(label, GUILayout.Height(ButtonHeight))) continue;
+                // A throwing action would otherwise leave the GUILayout areas unbalanced.
                 try { action(); }
                 catch (Exception e) { Debug.LogException(e); }
             }
             GUILayout.EndScrollView();
-            if (GUILayout.Button("Close", GUILayout.Height(40))) _open = false;
+            if (GUILayout.Button("Close", GUILayout.Height(ButtonHeight))) _open = false;
             GUILayout.EndArea();
         }
     }

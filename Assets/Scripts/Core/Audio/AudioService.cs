@@ -1,16 +1,13 @@
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace Project.Core.Audio
 {
-    /// <summary>
-    /// One music source plus a small round-robin set of SFX sources (no AudioSource is created at runtime).
-    /// Mute flags are owned and persisted by the SettingsService.
-    /// </summary>
     public sealed class AudioService : MonoBehaviour
     {
         [SerializeField, Range(1, 16)] private int _sfxSourceCount = 8;
 
-        private readonly System.Collections.Generic.HashSet<string> _warnedIds = new();
+        private readonly HashSet<string> _warnedIds = new();
         private AudioLibrary _library;
         private AudioSource _music;
         private AudioSource[] _sfx;
@@ -18,7 +15,7 @@ namespace Project.Core.Audio
         private string _currentMusicId;
         private bool _sfxMuted;
 
-        public void Initialize(AudioLibrary library)
+        public void Init(AudioLibrary library)
         {
             _library = library;
             _music = CreateSource("Music", loop: true);
@@ -26,41 +23,37 @@ namespace Project.Core.Audio
             for (var i = 0; i < _sfx.Length; i++) _sfx[i] = CreateSource($"Sfx {i}", loop: false);
         }
 
-        public void PlaySfx(string id, float pitch = 1f)
+        public void PlaySfx(string id)
         {
-            if (_sfxMuted || _sfx == null || !TryClip(id, out var entry)) return;
+            if (_sfxMuted || !TryClip(id, out var entry)) return;
             var source = _sfx[_nextSfx];
             _nextSfx = (_nextSfx + 1) % _sfx.Length;
-            source.pitch = pitch;
-            source.PlayOneShot(entry.Clip, entry.Volume <= 0f ? 1f : entry.Volume);
+            source.pitch = entry.PickPitch();
+            source.PlayOneShot(entry.PickClip(), entry.Volume);
         }
 
         public void PlayMusic(string id)
         {
-            if (_music == null || id == _currentMusicId) return;
+            if (id == _currentMusicId) return;
             _currentMusicId = id;
             if (!TryClip(id, out var entry))
             {
                 _music.Stop();
                 return;
             }
-            _music.clip = entry.Clip;
-            _music.volume = entry.Volume <= 0f ? 1f : entry.Volume;
+            _music.clip = entry.PickClip();
+            _music.volume = entry.Volume;
             _music.Play();
         }
 
-        public void SetMusicMuted(bool muted)
-        {
-            if (_music != null) _music.mute = muted;
-        }
+        public void SetMusicMuted(bool muted) => _music.mute = muted;
 
         public void SetSfxMuted(bool muted) => _sfxMuted = muted;
 
         private bool TryClip(string id, out AudioLibrary.Entry entry)
         {
-            entry = default;
-            if (_library != null && _library.TryGet(id, out entry)) return entry.Clip != null;
-            if (_warnedIds.Add(id)) Debug.LogWarning($"[Audio] Id '{id}' is not defined in the AudioLibrary.");
+            if (_library.TryGet(id, out entry) && entry.HasClip) return true;
+            if (_warnedIds.Add(id)) Debug.LogWarning($"[Audio] Id '{id}' is missing or has no clip in the AudioLibrary.");
             return false;
         }
 

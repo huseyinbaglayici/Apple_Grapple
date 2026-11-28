@@ -5,26 +5,22 @@ using Project.Core.Save;
 namespace Project.Core.Settings
 {
     [Serializable]
-    public sealed class SettingsModel
+    public sealed class SettingsData
     {
         public bool MusicOn = true;
         public bool SfxOn = true;
     }
 
-    /// <summary>
-    /// Owns the player preferences: applies them to the systems they control and saves every change,
-    /// so any settings screen (menu or in-game) only calls these setters.
-    /// </summary>
     public sealed class SettingsService
     {
         private const string Key = "settings";
         private readonly AudioService _audio;
-        private readonly SettingsModel _model;
+        private readonly SettingsData _model;
 
         public SettingsService(AudioService audio)
         {
             _audio = audio;
-            _model = JsonPrefs.Load<SettingsModel>(Key);
+            _model = JsonPrefs.Load<SettingsData>(Key);
             _audio.SetMusicMuted(!_model.MusicOn);
             _audio.SetSfxMuted(!_model.SfxOn);
         }

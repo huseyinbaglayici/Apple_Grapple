@@ -1,24 +1,60 @@
+using DG.Tweening;
 using Project.Common.Tween;
 using Project.Core.Audio;
+using Project.Core.Services;
 using UnityEngine;
 using UnityEngine.EventSystems;
+using UnityEngine.UI;
 
 namespace Project.Common.UI
 {
-    /// <summary>Press scale and click sound for any UI button. Add next to a Button.</summary>
     public sealed class ButtonFeedback : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
     {
-        [SerializeField] private string _clickSfx = "ui_click";
+        private Selectable _selectable;
+        private Tweener _tween;
+        private TweenCallback _resumeOthers;
+        private bool _isPressed;
 
-        public void OnPointerDown(PointerEventData eventData) => TweenPresets.Press(transform);
+        private bool IsInteractable => _selectable == null || _selectable.IsInteractable();
 
-        public void OnPointerUp(PointerEventData eventData) => TweenPresets.Release(transform);
+        private void Awake()
+        {
+            _selectable = GetComponent<Selectable>();
+            _resumeOthers = () => DOTween.Play(transform);
+        }
+
+        public void OnPointerDown(PointerEventData eventData)
+        {
+            if (!IsInteractable) return;
+            _isPressed = true;
+            _tween?.Kill();
+            DOTween.Pause(transform);
+            _tween = TweenPresets.Press(transform);
+        }
+
+        public void OnPointerUp(PointerEventData eventData)
+        {
+            if (!_isPressed) return;
+            _isPressed = false;
+            _tween?.Kill();
+            _tween = TweenPresets.Release(transform).OnComplete(_resumeOthers);
+        }
 
         public void OnPointerClick(PointerEventData eventData)
         {
-            if (Core.Services.Services.TryGet<AudioService>(out var audio)) audio.PlaySfx(_clickSfx);
+            if (!IsInteractable) return;
+            AppServices.Get<AudioService>().PlaySfx(AudioIds.UiClick);
         }
 
-        private void OnDisable() => transform.localScale = Vector3.one;
+        private void OnDisable()
+        {
+            if (_tween.IsActive())
+            {
+                _tween.Kill();
+                DOTween.Play(transform);
+            }
+            _isPressed = false;
+            transform.localScale = Vector3.one;
+        }
     }
 }

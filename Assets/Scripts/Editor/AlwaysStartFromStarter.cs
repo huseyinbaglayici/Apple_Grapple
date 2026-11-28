@@ -6,10 +6,6 @@ using UnityEngine.SceneManagement;
 
 namespace Project.Editor
 {
-    /// <summary>
-    /// "Always Start From Starter": pressing Play in Menu or Gameplay still runs the Starter scene first
-    /// (services exist), and the StarterSceneController then opens the scene you were editing.
-    /// </summary>
     [InitializeOnLoad]
     public static class AlwaysStartFromStarter
     {
@@ -55,9 +51,9 @@ namespace Project.Editor
             Apply();
             var active = SceneManager.GetActiveScene().name;
             if (Enabled && SceneNames.IsContent(active))
-                SessionState.SetString(StarterSceneController.EditorStartSceneKey, active);
+                SessionState.SetString(BootSceneController.EditorStartSceneKey, active);
             else
-                SessionState.EraseString(StarterSceneController.EditorStartSceneKey);
+                SessionState.EraseString(BootSceneController.EditorStartSceneKey);
         }
     }
 }
