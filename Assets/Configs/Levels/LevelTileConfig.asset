@@ -1,0 +1,24 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: b54c1fbff2bcd1d428f5498638fc293b, type: 3}
+  m_Name: LevelTileConfig
+  m_EditorClassIdentifier: 
+  _gameplayAreaGroundTile: {fileID: 11400000, guid: 60ad70886c4ef254198e0aefc89671a1, type: 2}
+  _outsideAreaGroundTile: {fileID: 11400000, guid: 60ad70886c4ef254198e0aefc89671a1, type: 2}
+  _decorationTileChance: 0.1
+  _decorationTiles:
+  - Tile: {fileID: 11400000, guid: 8765b833bec9ffd4b92d3ccc6de86708, type: 2}
+    Weight: 100
+  - Tile: {fileID: 11400000, guid: 1c7290370533f274c87d529582d0105c, type: 2}
+    Weight: 100
+  - Tile: {fileID: 11400000, guid: be1a561144cb2bf4e879fed1901ba087, type: 2}
+    Weight: 100

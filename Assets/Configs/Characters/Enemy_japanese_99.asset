@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dafadd424e4ac943bada5ea1857a75b, type: 3}
+  m_Name: Enemy_japanese_99
+  m_EditorClassIdentifier: 
+  _nickname: japanese_99
+  _flag: {fileID: 21300000, guid: d105a1e1f1f12a2408b2c2d02a346660, type: 3}
+  _body: {fileID: 21300000, guid: cd363998fb0e96d4aa24fbe6c00e15b7, type: 3}
+  _leftLeg: {fileID: 21300000, guid: 696b25b7e098eab45a38ccdbe6312e54, type: 3}
+  _rightLeg: {fileID: 21300000, guid: 165ae4c2823560c408f7525fc6ca010b, type: 3}

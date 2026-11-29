@@ -1,0 +1,71 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: bf798b1bab523574e8694e0a3fac7830, type: 3}
+  m_Name: Level_01
+  m_EditorClassIdentifier: 
+  _map:
+    WidthInCells: 42
+    HeightInCells: 56
+    Tiles: {fileID: 11400000, guid: bca323a906296144097c202fde712612, type: 2}
+  _player:
+    Profile: {fileID: 11400000, guid: 53358434b8f367a429ba0efc9ab02893, type: 2}
+    UseSpawnPoint: 1
+    SpawnPoint: {x: -17.957031, y: 13.1775465}
+    StartSwords: 2
+  _enemies:
+  - Profile: {fileID: 11400000, guid: 51fcc3b200ec86643a5efac67290f47b, type: 2}
+    StartSwords: 1
+    Stats: {fileID: 0}
+    AI: {fileID: 0}
+    Delay: 0
+    UseSpawnPoint: 1
+    SpawnPoint: {x: -4.517931, y: 7.203747}
+  - Profile: {fileID: 11400000, guid: 8896ac91192720544adc5c6deec476eb, type: 2}
+    StartSwords: 3
+    Stats: {fileID: 0}
+    AI: {fileID: 0}
+    Delay: 3
+    UseSpawnPoint: 0
+    SpawnPoint: {x: -10, y: 15}
+  - Profile: {fileID: 11400000, guid: 121639fd732c8ca4398ba9855091f917, type: 2}
+    StartSwords: 5
+    Stats: {fileID: 0}
+    AI: {fileID: 0}
+    Delay: 3
+    UseSpawnPoint: 0
+    SpawnPoint: {x: 0, y: 3.1157894}
+  _enemyPlacement:
+    Distance: {x: 12, y: 14}
+    Angle: 30
+    MinSpacing: 8
+    FenceMargin: 2
+    BubbleClearance: 5
+  _swordBubbles:
+    MinSpacing: 1.4
+    MaxOnMap: 45
+    FenceMargin: 1.5
+    ClusterRadius: 1.5
+    DeathDropCount: 3
+    DeathDropRadius: 0.6
+    StartClusters: 4
+    StartClusterSize: {x: 5, y: 11}
+    StartClusterGap: 9
+    StartClusterSpawnDistance: 8
+    ClusterInterval: {x: 4, y: 7}
+    ClusterSize: {x: 3, y: 6}
+    DistanceFromUnit: {x: 5, y: 10}
+    OffscreenMargin: 1.5
+    AheadOfRunnerChance: 0.7
+    ChaseDistance: 9
+    AheadSpread: 30
+    SingleInterval: {x: 1.5, y: 3}
+    SingleRadius: 5

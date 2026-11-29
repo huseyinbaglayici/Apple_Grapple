@@ -1,0 +1,19 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dafadd424e4ac943bada5ea1857a75b, type: 3}
+  m_Name: Player_bigboss_99
+  m_EditorClassIdentifier: 
+  _nickname: bigboss_99
+  _flag: {fileID: 21300000, guid: 95d884fec67475d4db9d09aa0d44dcf9, type: 3}
+  _body: {fileID: 21300000, guid: a9a59a8c0c666894a9cc0dae902ac8a7, type: 3}
+  _leftLeg: {fileID: 21300000, guid: 0e893ccd5f44a6140843e059e496c4a6, type: 3}
+  _rightLeg: {fileID: 21300000, guid: 138c43ae6389f664bb75c4912f294c39, type: 3}
