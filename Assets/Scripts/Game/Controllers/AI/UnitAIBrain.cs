@@ -12,6 +12,7 @@ namespace Project.Game.Controllers.AI
     {
         private readonly UnitAIConfig.DecisionSettings _settings;
         private readonly StateMachine<UnitAIStateType> _stateMachine;
+        private float _bubbleSearchBonus;
 
         public UnitAIBrain(UnitController unit, MapController map, UnitAIConfig config)
         {
@@ -38,6 +39,7 @@ namespace Project.Game.Controllers.AI
         public void Tick(float deltaTime)
         {
             Blackboard.TimeSinceLook += deltaTime;
+            if (State == UnitAIStateType.Wander) _bubbleSearchBonus += _settings.BubbleSearchGrowth * deltaTime;
             _stateMachine.Tick(deltaTime);
         }
 
@@ -104,13 +106,16 @@ namespace Project.Game.Controllers.AI
             var wantsToAttack = mySwords > 0 && Blackboard.NearestOpponentDistance <= chaseDistance;
 
             var wantsSwords = mySwords < _settings.CollectBelowSwordCount &&
-                              Blackboard.NearestFreeBubbleDistance <= _settings.BubbleNoticeDistance;
+                              Blackboard.NearestFreeBubbleDistance <= _settings.BubbleNoticeDistance + _bubbleSearchBonus;
 
             var next = wantsToFlee ? UnitAIStateType.Flee
                 : wantsToAttack ? UnitAIStateType.Attack
                 : wantsSwords ? UnitAIStateType.CollectSword
                 : UnitAIStateType.Wander;
-            if (current != next) _stateMachine.ChangeState(next);
+            if (current == next) return;
+            // Kept while collecting so a far bubble isn't dropped mid-way; a fresh wander searches from scratch.
+            if (next == UnitAIStateType.Wander) _bubbleSearchBonus = 0f;
+            _stateMachine.ChangeState(next);
         }
     }
 }

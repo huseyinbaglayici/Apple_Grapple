@@ -44,6 +44,9 @@ namespace Project.Game.Controllers.Weapon
 
         public bool IsBroken => _isBroken;
 
+        // Physics delivers a step's triggers after it; a sword despawned earlier in that batch has no owner.
+        private bool IsLive => _owner != null && !_isBroken;
+
         public Vector2 ScratchPoint => _content.TransformPoint(_bladeCenter);
 
         private void Awake()
@@ -91,7 +94,7 @@ namespace Project.Game.Controllers.Weapon
         private void OnTriggerEnter2D(Collider2D other)
         {
             var body = other.attachedRigidbody;
-            if (_isBroken || body == null) return;
+            if (!IsLive || body == null) return;
             if (body.TryGetComponent(out RotatingSwordController otherSword)) Clash(otherSword, other);
             else if (body.TryGetComponent(out UnitHealthController unit) && unit != _owner.OwnerHealth) Hit(unit);
         }
@@ -106,7 +109,7 @@ namespace Project.Game.Controllers.Weapon
 
         private void Clash(RotatingSwordController otherSword, Collider2D other)
         {
-            if (otherSword._isBroken || otherSword._owner == _owner) return;
+            if (!otherSword.IsLive || otherSword._owner == _owner) return;
 
             // Both swords get the trigger; the first one handles the clash.
             var point = (Vector2)(_hitboxTrigger.bounds.center + other.bounds.center) * 0.5f;

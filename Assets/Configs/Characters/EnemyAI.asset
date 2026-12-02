@@ -24,7 +24,6 @@ MonoBehaviour:
     PointDistance: {x: 2, y: 6}
     FenceMargin: 2
     ArriveDistance: 0.5
-    PauseDuration: {x: 0.1, y: 0.4}
     SeekSpread: 45
   _attack:
     PredictionTime: 0.3

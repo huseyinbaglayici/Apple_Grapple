@@ -9,6 +9,8 @@ namespace Project.Game.Controllers.AI.States
         // Hysteresis (world units) so near-equal directions don't flicker.
         private const float KeepDirectionBonus = 0.5f;
         private const float SameDirectionDot = 0.9f;
+        // Shorter slides are pushes into the fence.
+        private const float MinSlide = 0.5f;
 
         private readonly UnitAIConfig.FleeSettings _settings;
 
@@ -31,19 +33,24 @@ namespace Project.Game.Controllers.AI.States
         private Vector2 SafestDirection(Vector2 position)
         {
             var current = Blackboard.MoveDirection;
-            var best = (position - (Vector2)Blackboard.NearestOpponent.transform.position).normalized;
-            var bestRoom = float.MinValue;
+            // Staying put is the baseline, so a unit already at the farthest reachable spot waits there.
+            var best = Vector2.zero;
+            var bestRoom = RoomFromThreats(position);
             for (var i = 0; i < DirectionCount; i++)
             {
                 var angle = i * Mathf.PI * 2f / DirectionCount;
                 var direction = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
-                var ahead = position + direction * _settings.LookAhead;
-                if (!Blackboard.Map.Contains(ahead, _settings.FenceMargin)) continue;
+                // Clamped the way the fence stops the unit: a blocked direction scores as a slide along it
+                // instead of dropping out, so near the fence choices don't flip on every small step.
+                var ahead = Blackboard.Map.Clamp(position + direction * _settings.LookAhead, _settings.FenceMargin);
+                var slide = ahead - position;
+                if (slide.sqrMagnitude < MinSlide * MinSlide) continue;
+                slide.Normalize();
                 var room = RoomFromThreats(ahead);
-                if (Vector2.Dot(direction, current) > SameDirectionDot) room += KeepDirectionBonus;
+                if (Vector2.Dot(slide, current) > SameDirectionDot) room += KeepDirectionBonus;
                 if (room <= bestRoom) continue;
                 bestRoom = room;
-                best = direction;
+                best = slide;
             }
 
             return best;

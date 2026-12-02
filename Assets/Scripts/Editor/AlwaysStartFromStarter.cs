@@ -12,6 +12,7 @@ namespace Project.Editor
         private const string MenuPath = "Tools/Project/Always Start From Starter";
         private const string PrefKey = "Project.AlwaysStartFromStarter";
         private const string StarterScenePath = "Assets/Scenes/Starter.unity";
+        private const string TestRunnerScenePrefix = "InitTestScene";
 
         static AlwaysStartFromStarter()
         {
@@ -48,8 +49,14 @@ namespace Project.Editor
         private static void OnPlayModeChanged(PlayModeStateChange change)
         {
             if (change != PlayModeStateChange.ExitingEditMode) return;
-            Apply();
             var active = SceneManager.GetActiveScene().name;
+            // PlayMode tests run from the Test Runner's own scene; forcing Starter would replace it.
+            if (active.StartsWith(TestRunnerScenePrefix))
+            {
+                EditorSceneManager.playModeStartScene = null;
+                return;
+            }
+            Apply();
             if (Enabled && SceneNames.IsContent(active))
                 SessionState.SetString(BootSceneController.EditorStartSceneKey, active);
             else

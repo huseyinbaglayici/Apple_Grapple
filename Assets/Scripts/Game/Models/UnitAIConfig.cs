@@ -32,6 +32,8 @@ namespace Project.Game.Models
             [Min(0f)] public float AttackGiveUpDistance = 11f;
             [Min(1)] public int CollectBelowSwordCount = 6;
             [Min(0f)] public float BubbleNoticeDistance = 12f;
+            [Tooltip("While wandering, bubble notice distance grows by this much per second so a cornered unit still finds swords.")]
+            [Min(0f)] public float BubbleSearchGrowth = 2f;
         }
 
         [Serializable]
@@ -42,10 +44,10 @@ namespace Project.Game.Models
             [Tooltip("Min distance inside the fence.")]
             [Min(0f)] public float FenceMargin = 2f;
             [Min(0.05f)] public float ArriveDistance = 0.5f;
-            [Tooltip("Seconds to wait at each point.")]
-            public Vector2 PauseDuration = new(0.1f, 0.4f);
             [Tooltip("Max degrees off the line when seeking an opponent.")]
             [Range(0f, 180f)] public float SeekSpread = 45f;
+            [Tooltip("When outgunned, skips points closer than this to the opponent. Keep above Flee Start Distance.")]
+            [Min(0f)] public float ThreatSafeDistance = 10f;
         }
 
         [Serializable]
@@ -58,9 +60,9 @@ namespace Project.Game.Models
         [Serializable]
         public sealed class FleeSettings
         {
-            [Tooltip("Fence check distance ahead.")]
+            [Tooltip("How far ahead escape points are scored.")]
             [Min(0.5f)] public float LookAhead = 3f;
-            [Tooltip("Look-ahead point this close to the fence counts as blocked.")]
+            [Tooltip("Escape points are kept this far inside the fence.")]
             [Min(0f)] public float FenceMargin = 1.5f;
             [Tooltip("Max distance to grab a bubble while fleeing.")]
             [Min(0f)] public float GrabDistance = 6f;
