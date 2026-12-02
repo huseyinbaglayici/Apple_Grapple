@@ -22,6 +22,8 @@ namespace ScratchCardAsset.Core
 		private List<Color> colors = new List<Color>();
 		private List<int> indices = new List<int>();
 		private List<Vector2> uv = new List<Vector2>();
+		// Modified: reused buffer so scratching allocates nothing per call.
+		private readonly Vector3[] holeVertices = new Vector3[4];
 
 		public ScratchCardRenderer(ScratchCard card)
 		{
@@ -70,13 +72,11 @@ namespace ScratchCardAsset.Core
 
 			if (IsInBounds(positionRect))
 			{
-				meshHole.vertices = new[]
-				{
-					new Vector3(positionRect.xMin, positionRect.yMax, 0),
-					new Vector3(positionRect.xMax, positionRect.yMax, 0),
-					new Vector3(positionRect.xMax, positionRect.yMin, 0),
-					new Vector3(positionRect.xMin, positionRect.yMin, 0)
-				};
+				holeVertices[0] = new Vector3(positionRect.xMin, positionRect.yMax, 0);
+				holeVertices[1] = new Vector3(positionRect.xMax, positionRect.yMax, 0);
+				holeVertices[2] = new Vector3(positionRect.xMax, positionRect.yMin, 0);
+				holeVertices[3] = new Vector3(positionRect.xMin, positionRect.yMin, 0);
+				meshHole.vertices = holeVertices;
 
 				GL.LoadOrtho();
 				commandBuffer.Clear();
@@ -149,10 +149,11 @@ namespace ScratchCardAsset.Core
 				{
 					meshLine = new Mesh();
 				}
-				meshLine.vertices = positions.ToArray();
-				meshLine.uv = uv.ToArray();
-				meshLine.triangles = indices.ToArray();
-				meshLine.colors = colors.ToArray();
+				// Modified: List overloads instead of ToArray() to avoid per-call allocations.
+				meshLine.SetVertices(positions);
+				meshLine.SetUVs(0, uv);
+				meshLine.SetTriangles(indices, 0);
+				meshLine.SetColors(colors);
 				GL.LoadOrtho();
 				commandBuffer.Clear();
 				commandBuffer.SetRenderTarget(scratchCard.RenderTarget);
