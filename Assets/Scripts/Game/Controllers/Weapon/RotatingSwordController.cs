@@ -28,8 +28,8 @@ namespace Project.Game.Controllers.Weapon
         [SerializeField, Min(0f)] private float _hitboxEnableTime = 0.5f;
         [Tooltip("Repeat hits on the same unit within this time are ignored.")]
         [SerializeField, Min(0f)] private float _sameUnitHitCooldown = 0.3f;
-        [Tooltip("Middle of the blade in Content space.")]
-        [SerializeField] private Vector2 _bladeCenter = new(0.652f, 0f);
+        [Tooltip("Centre of the sand brush in Content space; with the brush size it spans from the unit to the blade tip.")]
+        [SerializeField] private Vector2 _scratchCentre = new(0.17f, 0f);
         [Tooltip("Seconds per turn while flying off.")]
         [SerializeField, Min(0.01f)] private float _breakSpinDuration = 0.2f;
         [SerializeField, Min(0.01f)] private float _breakFlySpeed = 30f;
@@ -49,7 +49,7 @@ namespace Project.Game.Controllers.Weapon
 
         private bool IsLive => _owner != null && !_isBroken;
 
-        public Vector2 ScratchPoint => _content.TransformPoint(_bladeCenter);
+        public Vector2 ScratchPoint => _content.TransformPoint(_scratchCentre);
 
         private void Awake()
         {

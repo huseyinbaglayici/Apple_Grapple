@@ -340,7 +340,7 @@ MonoBehaviour:
   _showEase: 12
   _hitboxEnableTime: 0.5
   _sameUnitHitCooldown: 0.3
-  _bladeCenter: {x: 0.652, y: 0}
+  _scratchCentre: {x: 0.17, y: 0}
   _breakSpinDuration: 0.2
   _breakFlySpeed: 30
   _breakFlyDistance: 100

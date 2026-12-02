@@ -2476,7 +2476,7 @@ MonoBehaviour:
   scratchSurfaceSprite: {fileID: 0}
   progressAccuracy: 0
   brushTexture: {fileID: 2800000, guid: cd0df7cb89a559847ac2c256192c5c81, type: 3}
-  brushSize: 1.1
+  brushSize: 1.5
   brushOpacity: 1
   inputEnabled: 0
   usePressure: 0
