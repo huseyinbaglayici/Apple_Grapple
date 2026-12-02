@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
-using Project.Core.SceneLoading;
+using System.Collections.Generic;
+using Project.Core.Pooling;
 using Project.Core.Services;
 using Project.Game.Controllers;
+using Project.Game.Controllers.Pickup;
 using Project.Game.Helpers;
 using Project.Game.Services;
 using UnityEngine;
@@ -11,7 +13,6 @@ using Object = UnityEngine.Object;
 
 namespace Project.Tests
 {
-    // Boots the game the way a player does (Starter first) and moves between scenes through the real transition flow.
     public static class GameplayTestScene
     {
         private const string StarterScene = "Starter";
@@ -20,7 +21,7 @@ namespace Project.Tests
         {
             if (Object.FindFirstObjectByType<BootSceneController>() == null)
             {
-                SceneManager.LoadScene(StarterScene);
+                SceneManager.LoadScene(SceneNames.Starter);
                 yield return null;
             }
             yield return SwitchTo(SceneNames.Gameplay, flow => flow.GoToGameplayAsync());
@@ -32,12 +33,18 @@ namespace Project.Tests
             yield return SwitchTo(SceneNames.Gameplay, flow => flow.GoToGameplayAsync());
         }
 
+        public static void RemoveAllBubbles()
+        {
+            var bubbles = new List<WeaponPickupItemController>(WeaponPickupItemController.Active.Count);
+            foreach (var bubble in WeaponPickupItemController.Active) bubbles.Add(bubble);
+            var pool = AppServices.Get<PoolService>();
+            foreach (var bubble in bubbles) pool.Despawn(bubble);
+        }
+
         private static IEnumerator SwitchTo(string scene, Func<SceneTransitionService, Awaitable> go)
         {
-            var scenes = AppServices.Get<SceneLoader>();
             var flow = AppServices.Get<SceneTransitionService>();
-            // Retries while another transition is still running, which makes the call a no-op.
-            while (scenes.CurrentScene != scene)
+            while (flow.CurrentScene != scene)
             {
                 var switching = go(flow).GetAwaiter();
                 yield return new WaitUntil(() => switching.IsCompleted);

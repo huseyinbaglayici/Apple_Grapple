@@ -14,7 +14,7 @@ namespace Project.Core.Services
         {
             if (Registry.TryGetValue(typeof(T), out var service)) return (T)service;
             throw new InvalidOperationException(
-                $"Service {typeof(T).Name} is not registered. Start the game from the Starter scene.");
+                $"Service {typeof(T).Name} is not registered. Start the game from the boot scene.");
         }
 
         public static void Clear()
@@ -24,7 +24,6 @@ namespace Project.Core.Services
             Registry.Clear();
         }
 
-        // Statics survive Play when domain reload is disabled.
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         private static void ResetOnPlay() => Registry.Clear();
     }

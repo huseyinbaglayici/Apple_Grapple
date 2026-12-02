@@ -2,6 +2,7 @@ using DG.Tweening;
 using Project.Common.UI;
 using Project.Common.UI.Popups;
 using Project.Core.Audio;
+using Project.Core.Debugging;
 using Project.Core.Pooling;
 using Project.Core.SceneLoading;
 using Project.Core.Services;
@@ -15,11 +16,12 @@ namespace Project.Game.Controllers
     [DefaultExecutionOrder(-1000)]
     public sealed class BootSceneController : MonoBehaviour
     {
-        public const string EditorStartSceneKey = "Project.EditorStartScene";
+        private const string GoToMenuDebugAction = "Go to Menu";
         private const int TweenerCapacity = 400;
         private const int SequenceCapacity = 150;
 
         [SerializeField] private AudioService _audio;
+        [SerializeField] private BootLoadingPage _bootPage;
         [SerializeField] private LoadingPage _loadingPage;
         [SerializeField] private Transform _popupRoot;
         [SerializeField] private Transform _poolRoot;
@@ -32,31 +34,28 @@ namespace Project.Game.Controllers
             DOTween.SetTweensCapacity(TweenerCapacity, SequenceCapacity);
             _audio.Init(_audioLibrary);
 
+            var pools = new PoolService(_poolRoot);
+            var popups = new PopupService(_popupRoot);
+            var flow = new SceneTransitionService(new SceneLoader(), _loadingPage, _bootPage, popups, pools, _audio);
             AppServices.Register(_audio);
             AppServices.Register(new SettingsService(_audio));
-            AppServices.Register(new PoolService(_poolRoot));
-            AppServices.Register(new PopupService(_popupRoot));
-            AppServices.Register(new SceneLoader());
+            AppServices.Register(pools);
+            AppServices.Register(popups);
             AppServices.Register(new ProgressService());
-            AppServices.Register(new SceneTransitionService(
-                AppServices.Get<SceneLoader>(), _loadingPage, AppServices.Get<PopupService>(),
-                AppServices.Get<PoolService>(), _audio));
+            AppServices.Register(flow);
+            DebugPanel.AddAction(GoToMenuDebugAction, async () => await flow.GoToMenuAsync());
         }
 
         private async void Start()
         {
-            // First launch goes straight into gameplay as onboarding.
-            var startScene = AppServices.Get<ProgressService>().OnboardingDone ? SceneNames.Menu : SceneNames.Gameplay;
-#if UNITY_EDITOR
-            var requested = UnityEditor.SessionState.GetString(EditorStartSceneKey, string.Empty);
-            UnityEditor.SessionState.EraseString(EditorStartSceneKey);
-            if (SceneNames.IsContent(requested)) startScene = requested;
-#endif
-            var flow = AppServices.Get<SceneTransitionService>();
-            if (startScene == SceneNames.Gameplay) await flow.GoToGameplayAsync();
-            else await flow.GoToMenuAsync();
+            var firstScene = AppServices.Get<ProgressService>().OnboardingDone ? SceneNames.Menu : SceneNames.Gameplay;
+            await AppServices.Get<SceneTransitionService>().BootIntoAsync(firstScene);
         }
 
-        private void OnDestroy() => AppServices.Clear();
+        private void OnDestroy()
+        {
+            DebugPanel.RemoveAction(GoToMenuDebugAction);
+            AppServices.Clear();
+        }
     }
 }

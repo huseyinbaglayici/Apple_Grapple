@@ -7,18 +7,14 @@ using UnityEngine.UI;
 namespace Project.Common.UI
 {
     [RequireComponent(typeof(CanvasGroup), typeof(Image))]
-    public sealed class LoadingPage : MonoBehaviour
+    public sealed class LoadingPage : MonoBehaviour, ILoadingScreen
     {
-        private const string Dots = ". . .";
-        private const int DotCount = 3;
         private const float IrisOverscanPixels = 8f;
+        private const float LabelFadeShareOfDive = 0.5f;
         private static readonly int RadiusId = Shader.PropertyToID("_Radius");
 
         [Header("Label")]
         [SerializeField] private TMP_Text _label;
-        [SerializeField] private string _labelText = "Loading";
-        [Tooltip("Seconds per dot.")]
-        [SerializeField, Min(0.05f)] private float _dotInterval = 0.3f;
         [Tooltip("Seconds to hold after loading, hiding the new scene's heavy first frames.")]
         [SerializeField, Min(0f)] private float _holdAfterLoad = 0.5f;
 
@@ -48,14 +44,11 @@ namespace Project.Common.UI
         private Vector2 _logoPosition;
         private Vector2 _logoPivot;
         private Tween _breathTween;
-        private Tween _dotsTween;
-        private int _dotCount;
 
         private void Awake()
         {
             _group = GetComponent<CanvasGroup>();
             _background = GetComponent<Image>();
-            // Instance copy so animating the hole never dirties the asset.
             _irisMaterial = new Material(_iris.material);
             _iris.material = _irisMaterial;
             _logoPosition = _logo.anchoredPosition;
@@ -68,7 +61,6 @@ namespace Project.Common.UI
         private void OnDestroy()
         {
             _breathTween?.Kill();
-            _dotsTween?.Kill();
             Destroy(_irisMaterial);
         }
 
@@ -82,10 +74,6 @@ namespace Project.Common.UI
             ResetLogo();
             _label.transform.localScale = Vector3.one;
             _label.alpha = 1f;
-            _dotCount = 0;
-            ShowNextDot();
-            _dotsTween?.Kill();
-            _dotsTween = DOVirtual.DelayedCall(_dotInterval, ShowNextDot, ignoreTimeScale: true).SetLoops(-1);
             _group.blocksRaycasts = true;
 
             TweenPresets.PopIn(_logo).OnComplete(Breathe);
@@ -97,9 +85,8 @@ namespace Project.Common.UI
             await DOVirtual.DelayedCall(_holdAfterLoad, null, ignoreTimeScale: true).AwaitCompletion();
 
             _breathTween?.Kill();
-            _dotsTween?.Kill();
             TweenPresets.PopOut(_label.transform);
-            DOVirtual.Float(1f, 0f, _diveDuration * 0.5f, alpha => _label.alpha = alpha).SetUpdate(true);
+            DOVirtual.Float(1f, 0f, _diveDuration * LabelFadeShareOfDive, alpha => _label.alpha = alpha).SetUpdate(true);
             await DiveIntoEye().AwaitCompletion();
 
             _iris.gameObject.SetActive(true);
@@ -125,7 +112,6 @@ namespace Project.Common.UI
         private Tween DiveIntoEye()
         {
             _logo.DOKill();
-            // Pivot moved onto the eye without moving the image, so the scale zooms into the eye.
             var eyeOffset = Vector2.Scale(_eyePoint - _logo.pivot, _logo.rect.size) * _logo.localScale.x;
             _logo.pivot = _eyePoint;
             _logo.anchoredPosition += eyeOffset;
@@ -150,14 +136,6 @@ namespace Project.Common.UI
             _logo.pivot = _logoPivot;
             _logo.anchoredPosition = _logoPosition;
             _logo.localScale = Vector3.one;
-        }
-
-        private void ShowNextDot()
-        {
-            _dotCount = _dotCount % DotCount + 1;
-            // Invisible trailing dots keep the label width fixed.
-            var shown = Dots.Substring(0, _dotCount * 2 - 1);
-            _label.text = $"{_labelText}{shown}<alpha=#00>{Dots.Substring(shown.Length)}";
         }
     }
 }

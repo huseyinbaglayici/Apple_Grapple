@@ -1,7 +1,6 @@
 using Project.Common.UI;
 using Project.Common.UI.Popups;
 using Project.Core.Audio;
-using Project.Core.Debugging;
 using Project.Core.Pooling;
 using Project.Core.SceneLoading;
 using Project.Game.Helpers;
@@ -12,43 +11,45 @@ namespace Project.Game.Services
     public sealed class SceneTransitionService
     {
         private readonly SceneLoader _scenes;
-        private readonly LoadingPage _loadingPage;
+        private readonly ILoadingScreen _loadingScreen;
+        private readonly ILoadingScreen _bootScreen;
         private readonly PopupService _popups;
         private readonly PoolService _pools;
         private readonly AudioService _audio;
         private bool _isSwitching;
 
-        public SceneTransitionService(SceneLoader scenes, LoadingPage loadingPage, PopupService popups, PoolService pools,
-            AudioService audio)
+        public SceneTransitionService(SceneLoader scenes, ILoadingScreen loadingScreen, ILoadingScreen bootScreen,
+            PopupService popups, PoolService pools, AudioService audio)
         {
             _scenes = scenes;
-            _loadingPage = loadingPage;
+            _loadingScreen = loadingScreen;
+            _bootScreen = bootScreen;
             _popups = popups;
             _pools = pools;
             _audio = audio;
-
-            DebugPanel.AddAction("Go to Menu", async () => await GoToMenuAsync());
         }
 
-        public Awaitable GoToMenuAsync() => SwitchAsync(SceneNames.Menu, AudioIds.MenuMusic);
+        public string CurrentScene => _scenes.CurrentScene;
 
-        public Awaitable GoToGameplayAsync() => SwitchAsync(SceneNames.Gameplay, AudioIds.GameplayMusic);
+        public Awaitable BootIntoAsync(string sceneName) => SwitchAsync(sceneName, _bootScreen);
 
-        private async Awaitable SwitchAsync(string sceneName, string musicId)
+        public Awaitable GoToMenuAsync() => SwitchAsync(SceneNames.Menu, _loadingScreen);
+
+        public Awaitable GoToGameplayAsync() => SwitchAsync(SceneNames.Gameplay, _loadingScreen);
+
+        private async Awaitable SwitchAsync(string sceneName, ILoadingScreen screen)
         {
             if (_isSwitching || _scenes.CurrentScene == sceneName) return;
 
             _isSwitching = true;
             try
             {
-                await _loadingPage.ShowAsync();
-                // Before the unload, or pooled objects parented in the old scene die with it.
+                await screen.ShowAsync();
                 _pools.DespawnAll();
                 await _scenes.SwitchToAsync(sceneName);
-                // Closing the pause popup is also what restores the time scale.
                 _popups.CloseCurrent();
-                _audio.PlayMusic(musicId);
-                await _loadingPage.HideAsync();
+                _audio.PlayMusic(sceneName == SceneNames.Menu ? AudioIds.MenuMusic : AudioIds.GameplayMusic);
+                await screen.HideAsync();
             }
             finally
             {
