@@ -37,7 +37,7 @@ namespace Project.Editor.AI
         private static void DrawOpponent(UnitAIBlackboard blackboard, Vector3 from)
         {
             if (blackboard.NearestOpponent == null) return;
-            Gizmos.color = blackboard.SwordCount >= blackboard.NearestOpponentSwordCount ? Color.green : Color.red;
+            Gizmos.color = blackboard.IsOutgunned ? Color.red : Color.green;
             Gizmos.DrawLine(from, blackboard.NearestOpponent.transform.position);
         }
 
@@ -58,8 +58,11 @@ namespace Project.Editor.AI
         private static void DrawLabel(UnitAIBrain brain, Vector3 from)
         {
             var blackboard = brain.Blackboard;
-            var distance = blackboard.NearestOpponent != null ? $" | {blackboard.NearestOpponentDistance:F1}u" : "";
-            var text = $"{brain.State} | swords {blackboard.SwordCount} vs {blackboard.NearestOpponentSwordCount}{distance}";
+            var opponent = blackboard.NearestOpponent;
+            var versus = opponent != null
+                ? $" vs {opponent.Swords.SwordCount} | {blackboard.NearestOpponentDistance:F1}u"
+                : "";
+            var text = $"{brain.State} | swords {blackboard.SwordCount}{versus}";
             Handles.Label(from + Vector3.down * LabelOffset, text, LabelStyle);
         }
     }

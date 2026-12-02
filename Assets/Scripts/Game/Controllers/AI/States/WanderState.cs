@@ -42,7 +42,7 @@ namespace Project.Game.Controllers.AI.States
         }
 
         private bool IsNearThreat(Vector2 point) =>
-            Blackboard.IsOutgunned &&
-            Vector2.Distance(point, Blackboard.NearestOpponentPosition) < _settings.ThreatSafeDistance;
+            Blackboard.HasThreat &&
+            Vector2.Distance(point, Blackboard.NearestThreatPosition) < _settings.ThreatSafeDistance;
     }
 }

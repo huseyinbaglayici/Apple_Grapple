@@ -17,10 +17,11 @@ namespace Project.Game.Controllers.AI
         public float NearestOpponentDistance;
         public Vector2 NearestOpponentPosition;
         public Vector2 NearestOpponentVelocity;
-        public int NearestOpponentSwordCount;
         public bool IsOutgunned;
-        public readonly List<UnitController> Threats = new();
+        public UnitController NearestThreat;
         public float NearestThreatDistance;
+        public Vector2 NearestThreatPosition;
+        public readonly List<UnitController> Threats = new();
         public WeaponPickupItemController NearestFreeBubble;
         public float NearestFreeBubbleDistance;
 
@@ -36,6 +37,7 @@ namespace Project.Game.Controllers.AI
 
         public Vector2 Position => Unit.transform.position;
         public bool HasOpponent => NearestOpponent != null && NearestOpponent.isActiveAndEnabled;
+        public bool HasThreat => NearestThreat != null;
         public bool HasFreeBubble => NearestFreeBubble != null && NearestFreeBubble.isActiveAndEnabled &&
                                      !NearestFreeBubble.IsCollectStarted;
     }

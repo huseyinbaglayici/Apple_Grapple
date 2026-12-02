@@ -52,8 +52,9 @@ namespace Project.Game.Controllers.AI
 
             blackboard.NearestOpponent = null;
             blackboard.NearestOpponentDistance = float.MaxValue;
-            blackboard.Threats.Clear();
+            blackboard.NearestThreat = null;
             blackboard.NearestThreatDistance = float.MaxValue;
+            blackboard.Threats.Clear();
             foreach (var unit in UnitController.Active)
             {
                 if (unit == blackboard.Unit) continue;
@@ -63,18 +64,21 @@ namespace Project.Game.Controllers.AI
                     blackboard.NearestOpponent = unit;
                     blackboard.NearestOpponentDistance = distance;
                 }
-                if (distance <= _settings.FleeStopDistance && UnitStrengthRules.IsOutgunned(mySwords, unit.Swords.SwordCount))
+
+                if (!UnitStrengthRules.IsOutgunned(mySwords, unit.Swords.SwordCount)) continue;
+                if (distance < blackboard.NearestThreatDistance)
                 {
-                    blackboard.Threats.Add(unit);
-                    blackboard.NearestThreatDistance = Mathf.Min(blackboard.NearestThreatDistance, distance);
+                    blackboard.NearestThreat = unit;
+                    blackboard.NearestThreatDistance = distance;
                 }
+                if (distance <= _settings.FleeStopDistance) blackboard.Threats.Add(unit);
             }
 
             var nearest = blackboard.NearestOpponent;
-            blackboard.NearestOpponentSwordCount = nearest != null ? nearest.Swords.SwordCount : 0;
             blackboard.NearestOpponentPosition = nearest != null ? (Vector2)nearest.transform.position : Vector2.zero;
             blackboard.NearestOpponentVelocity = nearest != null ? nearest.Velocity : Vector2.zero;
-            blackboard.IsOutgunned = UnitStrengthRules.IsOutgunned(mySwords, blackboard.NearestOpponentSwordCount);
+            blackboard.IsOutgunned = nearest != null && UnitStrengthRules.IsOutgunned(mySwords, nearest.Swords.SwordCount);
+            blackboard.NearestThreatPosition = blackboard.HasThreat ? (Vector2)blackboard.NearestThreat.transform.position : Vector2.zero;
 
             blackboard.NearestFreeBubble = null;
             blackboard.NearestFreeBubbleDistance = float.MaxValue;
@@ -83,8 +87,8 @@ namespace Project.Game.Controllers.AI
                 if (bubble.IsCollectStarted) continue;
                 var distance = Vector2.Distance(position, bubble.transform.position);
                 if (distance >= blackboard.NearestFreeBubbleDistance) continue;
-                if (blackboard.IsOutgunned &&
-                    Vector2.Distance(blackboard.NearestOpponentPosition, bubble.transform.position) < distance) continue;
+                if (blackboard.HasThreat &&
+                    Vector2.Distance(blackboard.NearestThreatPosition, bubble.transform.position) < distance) continue;
                 blackboard.NearestFreeBubble = bubble;
                 blackboard.NearestFreeBubbleDistance = distance;
             }
@@ -114,7 +118,6 @@ namespace Project.Game.Controllers.AI
                 : wantsSwords ? UnitAIStateType.CollectSword
                 : UnitAIStateType.Wander;
             if (current == next) return;
-            // Kept while collecting so a far bubble isn't dropped mid-way; a fresh wander searches from scratch.
             if (next == UnitAIStateType.Wander) _bubbleSearchBonus = 0f;
             _stateMachine.ChangeState(next);
         }

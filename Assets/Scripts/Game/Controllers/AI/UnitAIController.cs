@@ -8,7 +8,6 @@ namespace Project.Game.Controllers.AI
     [RequireComponent(typeof(UnitController))]
     public sealed class UnitAIController : MonoBehaviour
     {
-        // Jitter on the think interval so enemies don't move on a steady beat.
         private const float ReactionSpread = 0.2f;
 
         [SerializeField] private UnitAIConfig _config;
