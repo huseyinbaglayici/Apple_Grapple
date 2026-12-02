@@ -26,12 +26,12 @@ namespace Project.Game.Controllers.Pickup
             _settings = settings;
             _placement = new SwordBubblePlacement(settings, map.Bounds, camera.IsInView);
             AppServices.Get<PoolService>().Prewarm(_weaponPickupPrefab.gameObject, settings.MaxOnMap);
-            SpawnStartClusters(spawnPoints);
+            SpawnStartClusters(spawnPoints, SpawnPlacedClusters());
         }
 
         public void SetSpawning(bool on)
         {
-            if (on)
+            if (on && _settings.SpawnDuringPlay)
             {
                 _clusterRoutine ??= StartCoroutine(ClusterRoutine());
                 _singleRoutine ??= StartCoroutine(SingleRoutine());
@@ -56,10 +56,7 @@ namespace Project.Game.Controllers.Pickup
         private void OnUnitDied(UnitDied evt)
         {
             for (var i = 0; i < _settings.DeathDropCount; i++)
-            {
-                _placement.FindSpot(evt.Position, _settings.DeathDropRadius, out var position);
-                SpawnWeapon(position);
-            }
+                SpawnWeapon(_placement.FindDropSpot(evt.Position, _settings.DeathDropRadius));
         }
 
         private IEnumerator ClusterRoutine()
@@ -81,9 +78,20 @@ namespace Project.Game.Controllers.Pickup
             }
         }
 
-        private void SpawnStartClusters(IReadOnlyList<Vector2> spawnPoints)
+        private List<Vector2> SpawnPlacedClusters()
         {
-            var taken = new List<Vector2>();
+            var centres = new List<Vector2>();
+            foreach (var cluster in _settings.PlacedClusters)
+            {
+                SpawnWeapon(cluster.Point);
+                SpawnCluster(cluster.Point, cluster.Count - 1, allowInView: true);
+                centres.Add(cluster.Point);
+            }
+            return centres;
+        }
+
+        private void SpawnStartClusters(IReadOnlyList<Vector2> spawnPoints, List<Vector2> taken)
+        {
             for (var i = 0; i < _settings.StartClusters; i++)
             {
                 if (!_placement.FindStartCentre(spawnPoints, taken, out var centre)) continue;

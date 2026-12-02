@@ -36,31 +36,35 @@ namespace Project.Game.Controllers.Pickup
 
         public bool IsInView(Vector2 point) => _isInView(point, _settings.OffscreenMargin);
 
-        public bool FindSpot(Vector2 center, float radius, out Vector2 position)
+        public bool FindSpot(Vector2 center, float radius, out Vector2 position) =>
+            Search(center, radius, avoidUnits: true, out position);
+
+        // A dead unit's swords come out of its body, so drops ignore whoever stands over it.
+        public Vector2 FindDropSpot(Vector2 deathPoint, float radius) =>
+            Search(deathPoint, radius, avoidUnits: false, out var position) ? position : _area.Clamp(deathPoint);
+
+        private bool Search(Vector2 center, float radius, bool avoidUnits, out Vector2 position)
         {
-            position = _area.Clamp(center);
-            var bestClearance = -1f;
             var reach = Mathf.Max(radius, _settings.MinSpacing);
             for (var attempt = 0; attempt < SpotAttempts; attempt++)
             {
-                var candidate = _area.Clamp(center + Random.insideUnitCircle * reach);
-                var clearance = WeaponPickupItemController.DistanceToNearestFree(candidate);
-                if (clearance >= _settings.MinSpacing)
-                {
-                    position = candidate;
-                    return true;
-                }
-
-                if (clearance > bestClearance)
-                {
-                    bestClearance = clearance;
-                    position = candidate;
-                }
-
+                position = _area.Clamp(center + Random.insideUnitCircle * reach);
+                if (IsFree(position, avoidUnits)) return true;
                 reach += _settings.MinSpacing * SpotGrowthPerAttempt;
             }
 
+            position = default;
             return false;
+        }
+
+        // A bubble inside a unit's sword ring looks like it spawned in the unit.
+        private bool IsFree(Vector2 point, bool avoidUnits)
+        {
+            if (WeaponPickupItemController.DistanceToNearestFree(point) < _settings.MinSpacing) return false;
+            if (!avoidUnits) return true;
+            foreach (var unit in UnitController.Active)
+                if (Vector2.Distance(point, unit.transform.position) < _settings.UnitClearance) return false;
+            return true;
         }
 
         public bool FindNewClusterCentre(out Vector2 centre)

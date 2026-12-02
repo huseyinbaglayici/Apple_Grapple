@@ -11,6 +11,7 @@ namespace Project.Editor.Level
         private const string MapField = "_map";
         private const string PlayerField = "_player";
         private const string EnemiesField = "_enemies";
+        private const string PlacedBubblesPath = "_swordBubbles." + nameof(LevelDataConfig.SwordBubbleSettings.PlacedClusters);
         private const string UseSpawnPoint = nameof(LevelDataConfig.PlayerSpawn.UseSpawnPoint);
         private const string SpawnPoint = nameof(LevelDataConfig.PlayerSpawn.SpawnPoint);
         private const string Profile = nameof(LevelDataConfig.PlayerSpawn.Profile);
@@ -22,8 +23,10 @@ namespace Project.Editor.Level
         private static readonly Color Fence = new(0.45f, 0.28f, 0.12f, 1f);
         private static readonly Color PlayerColor = new(0.3f, 1f, 0.4f, 1f);
         private static readonly Color EnemyColor = new(1f, 0.35f, 0.3f, 1f);
+        private static readonly Color BubbleColor = new(0.35f, 0.75f, 1f, 1f);
 
         [System.NonSerialized] private string _picking;
+        [System.NonSerialized] private bool _addingBubbles;
 
         private void OnEnable() => SceneView.duringSceneGui += OnSceneGUI;
 
@@ -38,6 +41,13 @@ namespace Project.Editor.Level
             SpawnRow(serializedObject.FindProperty(PlayerField));
             var enemies = serializedObject.FindProperty(EnemiesField);
             for (var i = 0; i < enemies.arraySize; i++) SpawnRow(enemies.GetArrayElementAtIndex(i));
+            EditorGUILayout.Space();
+            EditorGUILayout.LabelField("Placed sword bubbles", EditorStyles.boldLabel);
+            if (GUILayout.Button(_addingBubbles ? "Click in Scene to add, Esc to stop" : "Add in Scene"))
+            {
+                _addingBubbles = !_addingBubbles;
+                _picking = null;
+            }
             serializedObject.ApplyModifiedProperties();
         }
 
@@ -49,7 +59,10 @@ namespace Project.Editor.Level
                 use.boolValue ? spawn.FindPropertyRelative(SpawnPoint).vector2Value.ToString("0.0") : "automatic");
             var picking = _picking == spawn.propertyPath;
             if (GUILayout.Button(picking ? "Click in Scene..." : "Pick", GUILayout.Width(PickButtonWidth)))
+            {
                 _picking = picking ? null : spawn.propertyPath;
+                _addingBubbles = false;
+            }
             using (new EditorGUI.DisabledScope(!use.boolValue))
                 if (GUILayout.Button("Clear", GUILayout.Width(ClearButtonWidth)))
                     use.boolValue = false;
@@ -62,7 +75,10 @@ namespace Project.Editor.Level
             DrawPoint(serializedObject.FindProperty(PlayerField), PlayerColor);
             var enemies = serializedObject.FindProperty(EnemiesField);
             for (var i = 0; i < enemies.arraySize; i++) DrawPoint(enemies.GetArrayElementAtIndex(i), EnemyColor);
+            var bubbles = serializedObject.FindProperty(PlacedBubblesPath);
+            for (var i = 0; i < bubbles.arraySize; i++) DrawBubbles(bubbles.GetArrayElementAtIndex(i));
             if (_picking != null) PlaceWithClick(serializedObject.FindProperty(_picking));
+            else if (_addingBubbles) AddBubblesWithClick(bubbles);
             serializedObject.ApplyModifiedProperties();
         }
 
@@ -84,6 +100,42 @@ namespace Project.Editor.Level
                 Handles.DotHandleCap);
             if (moved != position) point.vector2Value = moved;
             Handles.Label(position + Vector3.up, SpawnLabel(spawn), EditorStyles.boldLabel);
+        }
+
+        private static void DrawBubbles(SerializedProperty cluster)
+        {
+            var point = cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Point));
+            var count = cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Count)).intValue;
+            var position = (Vector3)point.vector2Value;
+            Handles.color = BubbleColor;
+            var moved = Handles.FreeMoveHandle(position, HandleUtility.GetHandleSize(position) * HandleSize, Vector3.zero,
+                Handles.DotHandleCap);
+            if (moved != position) point.vector2Value = moved;
+            Handles.Label(position + Vector3.up, count == 1 ? "1 sword" : $"{count} swords", EditorStyles.boldLabel);
+        }
+
+        private void AddBubblesWithClick(SerializedProperty bubbles)
+        {
+            HandleUtility.AddDefaultControl(GUIUtility.GetControlID(FocusType.Passive));
+            var current = Event.current;
+            if (current.type == EventType.KeyDown && current.keyCode == KeyCode.Escape)
+            {
+                _addingBubbles = false;
+                current.Use();
+                Repaint();
+                return;
+            }
+            if (current.type != EventType.MouseDown || current.button != 0) return;
+
+            bubbles.InsertArrayElementAtIndex(bubbles.arraySize);
+            var cluster = bubbles.GetArrayElementAtIndex(bubbles.arraySize - 1);
+            cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Point)).vector2Value =
+                HandleUtility.GUIPointToWorldRay(current.mousePosition).origin;
+            // A new element copies the previous one, or is zeroed when it's the first.
+            var count = cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Count));
+            count.intValue = Mathf.Max(1, count.intValue);
+            current.Use();
+            Repaint();
         }
 
         private void PlaceWithClick(SerializedProperty spawn)

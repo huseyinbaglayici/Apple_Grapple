@@ -73,7 +73,7 @@ namespace Project.Game.Models
             [Min(0f)] public float MinSpacing = 8f;
             [Tooltip("At least this far inside the fence.")]
             [Min(0f)] public float FenceMargin = 2f;
-            [Tooltip("Min distance to sword bubbles; pickup reach is ~3.6.")]
+            [Tooltip("Min distance to sword bubbles; keep above sword reach (~3.3).")]
             [Min(0f)] public float BubbleClearance = 5f;
         }
 
@@ -85,6 +85,8 @@ namespace Project.Game.Models
             [Tooltip("Pauses clusters and singles; death drops ignore it.")]
             [Min(1)] public int MaxOnMap = 45;
             [Min(0f)] public float FenceMargin = 1.5f;
+            [Tooltip("Never closer to a living unit, so it lands outside the swords (~3.3); death drops ignore it.")]
+            [Min(0f)] public float UnitClearance = 4f;
             [Tooltip("Initial radius; later bubbles spread out as needed.")]
             [Min(0f)] public float ClusterRadius = 1.5f;
 
@@ -92,14 +94,23 @@ namespace Project.Game.Models
             [Min(0)] public int DeathDropCount = 3;
             [Min(0f)] public float DeathDropRadius = 0.6f;
 
+            [Header("Placed by hand")]
+            [Tooltip("Spawned at the start; the first bubble lands exactly on the point. Add and drag them in Scene view.")]
+            public PlacedCluster[] PlacedClusters = Array.Empty<PlacedCluster>();
+
             [Header("Clusters on the map from the start")]
+            [Tooltip("Placed at random; 0 leaves only the placed ones.")]
             [Min(0)] public int StartClusters = 4;
             [Tooltip("Bubbles per start cluster.")]
             public Vector2Int StartClusterSize = new(5, 11);
             [Tooltip("Min distance between start clusters.")]
             [Min(0f)] public float StartClusterGap = 9f;
-            [Tooltip("Min distance from unit spawn points (pickup reach ~3.6, cluster spread ~4).")]
+            [Tooltip("Min distance from unit spawn points (sword reach ~3.3, cluster spread ~4).")]
             [Min(0f)] public float StartClusterSpawnDistance = 8f;
+
+            [Header("During play")]
+            [Tooltip("Off: no new clusters or single swords; death drops still fall.")]
+            public bool SpawnDuringPlay = true;
 
             [Header("New clusters, always out of the player's view")]
             [Tooltip("Seconds between two clusters.")]
@@ -123,6 +134,13 @@ namespace Project.Game.Models
             public Vector2 SingleInterval = new(1.5f, 3f);
             [Tooltip("Radius around the centre of living units.")]
             [Min(0f)] public float SingleRadius = 5f;
+        }
+
+        [Serializable]
+        public sealed class PlacedCluster
+        {
+            public Vector2 Point;
+            [Min(1)] public int Count = 1;
         }
     }
 }

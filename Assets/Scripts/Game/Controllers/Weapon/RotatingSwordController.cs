@@ -114,7 +114,7 @@ namespace Project.Game.Controllers.Weapon
             // Both swords get the trigger; the first one handles the clash.
             var point = (Vector2)(_hitboxTrigger.bounds.center + other.bounds.center) * 0.5f;
             AppServices.Get<PoolService>().Spawn(_clashParticlePrefab, point);
-            EventBus<SwordsClashed>.Raise(new SwordsClashed());
+            EventBus<SwordsClashed>.Raise(new SwordsClashed(_owner.OwnerHealth.transform, otherSword._owner.OwnerHealth.transform));
             AppServices.Get<AudioService>().PlaySfx(AudioIds.SwordClash);
             Break();
             otherSword.Break();
