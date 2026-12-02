@@ -54,7 +54,7 @@ namespace Project.Game.Controllers.AI.States
         private bool AllThreatsAlive()
         {
             foreach (var threat in Blackboard.Threats)
-                if (!threat.isActiveAndEnabled) return false;
+                if (threat == null || !threat.isActiveAndEnabled) return false;
             return Blackboard.Threats.Count > 0;
         }
 
