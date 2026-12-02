@@ -8,10 +8,16 @@ namespace Project.Game.Controllers.Pickup
     {
         [SerializeField] private SwordGroupController _swords;
 
+        public void Collect(WeaponPickupItemController item)
+        {
+            if (_swords.OwnerHealth.IsDead) return;
+            item.StartCollect(transform, _swords.AddSword);
+        }
+
         private void OnTriggerEnter2D(Collider2D other)
         {
             var item = other.GetComponentInParent<WeaponPickupItemController>();
-            if (item != null) item.StartCollect(transform, _swords.AddSword);
+            if (item != null) Collect(item);
         }
     }
 }

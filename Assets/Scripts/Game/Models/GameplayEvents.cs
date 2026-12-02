@@ -27,6 +27,12 @@ namespace Project.Game.Models
     public readonly struct UnitDied : IEvent
     {
         public readonly Vector2 Position;
-        public UnitDied(Vector2 position) => Position = position;
+        public readonly Transform Killer;
+
+        public UnitDied(Vector2 position, Transform killer)
+        {
+            Position = position;
+            Killer = killer;
+        }
     }
 }

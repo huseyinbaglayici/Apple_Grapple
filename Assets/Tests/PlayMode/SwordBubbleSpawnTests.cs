@@ -57,15 +57,28 @@ namespace Project.Tests
         }
 
         [Test]
-        public void DeathDrops_ComeOutOfTheBody_EvenWithTheKillerOnTop()
+        public void DeathDrops_ComeOutOfTheBody_EvenWithAUnitOnTop()
         {
             var settings = new LevelDataConfig.SwordBubbleSettings();
             var deathPoint = (Vector2)_player.transform.position + Vector2.right * 0.5f;
-            EventBus<UnitDied>.Raise(new UnitDied(deathPoint));
+            EventBus<UnitDied>.Raise(new UnitDied(deathPoint, null));
 
             Assert.AreEqual(settings.DeathDropCount, WeaponPickupItemController.Active.Count);
             foreach (var bubble in WeaponPickupItemController.Active)
                 Assert.Less(Vector2.Distance(bubble.transform.position, deathPoint), 2f * settings.MinSpacing);
+        }
+
+        [UnityTest]
+        public IEnumerator DeathDrops_FlyIntoTheKiller()
+        {
+            var settings = new LevelDataConfig.SwordBubbleSettings();
+            var swordsBefore = _player.Swords.SwordCount;
+            var deathPoint = (Vector2)_player.transform.position + Vector2.right * 4f;
+            EventBus<UnitDied>.Raise(new UnitDied(deathPoint, _player.transform));
+
+            yield return new WaitForSeconds(1f);
+            Assert.AreEqual(0, WeaponPickupItemController.Active.Count);
+            Assert.AreEqual(swordsBefore + settings.DeathDropCount, _player.Swords.SwordCount);
         }
 
         [UnityTest]

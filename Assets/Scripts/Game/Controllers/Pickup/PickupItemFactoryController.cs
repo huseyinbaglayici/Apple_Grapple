@@ -54,8 +54,12 @@ namespace Project.Game.Controllers.Pickup
 
         private void OnUnitDied(UnitDied evt)
         {
+            var collector = evt.Killer != null ? evt.Killer.GetComponentInChildren<WeaponPickupCollectorController>() : null;
             for (var i = 0; i < _settings.DeathDropCount; i++)
-                SpawnWeapon(_placement.FindDropSpot(evt.Position, _settings.DeathDropRadius));
+            {
+                var item = SpawnWeapon(_placement.FindDropSpot(evt.Position, _settings.DeathDropRadius));
+                if (collector != null) collector.Collect(item);
+            }
         }
 
         private IEnumerator ClusterRoutine()
@@ -107,7 +111,7 @@ namespace Project.Game.Controllers.Pickup
                     SpawnWeapon(position);
         }
 
-        private void SpawnWeapon(Vector2 position) =>
+        private WeaponPickupItemController SpawnWeapon(Vector2 position) =>
             AppServices.Get<PoolService>().Spawn(_weaponPickupPrefab, position, transform);
     }
 }

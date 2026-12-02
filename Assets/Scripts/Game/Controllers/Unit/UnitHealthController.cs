@@ -52,7 +52,7 @@ namespace Project.Game.Controllers.Unit
             _unit.Swords.Clear();
             _unit.Swords.gameObject.SetActive(false);
             _unit.enabled = false;
-            EventBus<UnitDied>.Raise(new UnitDied(transform.position));
+            EventBus<UnitDied>.Raise(new UnitDied(transform.position, Killer != null ? Killer.transform : null));
             _feedback.PlayDeath(direction);
         }
     }
