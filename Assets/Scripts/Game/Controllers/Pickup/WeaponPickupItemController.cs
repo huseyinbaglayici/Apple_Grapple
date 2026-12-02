@@ -1,11 +1,12 @@
 using System;
 using System.Collections.Generic;
 using DG.Tweening;
-using Project.Common.Tween;
+using Project.Common.Tweening;
 using Project.Core.Audio;
 using Project.Core.Collections;
 using Project.Core.Pooling;
 using Project.Core.Services;
+using Project.Game.Helpers;
 using UnityEngine;
 
 namespace Project.Game.Controllers.Pickup
@@ -80,7 +81,6 @@ namespace Project.Game.Controllers.Pickup
             _triggerCollider.enabled = false;
             _shadowRenderer.enabled = false;
 
-            // Tween the offset so it follows a moving collector.
             _collectTween = DOTween.To(
                     () => transform.position - collector.position,
                     offset => { if (collector != null) transform.position = collector.position + offset; },

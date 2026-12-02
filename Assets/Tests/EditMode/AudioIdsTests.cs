@@ -1,6 +1,8 @@
 using System.Reflection;
 using NUnit.Framework;
+using Project.Common.UI;
 using Project.Core.Audio;
+using Project.Game.Helpers;
 using UnityEditor;
 
 namespace Project.Tests
@@ -15,6 +17,7 @@ namespace Project.Tests
             var library = AssetDatabase.LoadAssetAtPath<AudioLibrary>(LibraryPath);
             Assert.That(library, Is.Not.Null, LibraryPath);
 
+            Assert.That(library.TryGet(ButtonFeedback.ClickSoundId, out _), Is.True, ButtonFeedback.ClickSoundId);
             foreach (var field in typeof(AudioIds).GetFields(BindingFlags.Public | BindingFlags.Static))
             {
                 var id = (string)field.GetRawConstantValue();

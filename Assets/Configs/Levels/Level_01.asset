@@ -90,17 +90,17 @@ MonoBehaviour:
       Count: 1
     - Point: {x: -15.900001, y: -3.2800007}
       Count: 1
-    StartClusters: 4
+    StartClusters: 1
     StartClusterSize: {x: 5, y: 11}
     StartClusterGap: 9
     StartClusterSpawnDistance: 8
     SpawnDuringPlay: 1
-    ClusterInterval: {x: 4, y: 7}
+    ClusterInterval: {x: 16, y: 28}
     ClusterSize: {x: 3, y: 6}
     DistanceFromUnit: {x: 5, y: 10}
     OffscreenMargin: 1.5
     AheadOfRunnerChance: 0.7
     ChaseDistance: 9
     AheadSpread: 30
-    SingleInterval: {x: 1.5, y: 3}
+    SingleInterval: {x: 6, y: 12}
     SingleRadius: 5

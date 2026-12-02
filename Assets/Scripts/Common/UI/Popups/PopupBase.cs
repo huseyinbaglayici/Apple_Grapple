@@ -1,6 +1,6 @@
 using System;
 using DG.Tweening;
-using Project.Common.Tween;
+using Project.Common.Tweening;
 using UnityEngine;
 
 namespace Project.Common.UI.Popups

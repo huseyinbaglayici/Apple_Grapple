@@ -72,6 +72,7 @@ namespace Project.Core.Pooling
             foreach (var go in _buffer)
             {
                 _spawned.Remove(go, out var pool);
+                // Destroyed with its scene; Unity's fake null still matches the dictionary key.
                 if (go == null) _callbacks.Remove(go);
                 else Release(go, pool);
             }

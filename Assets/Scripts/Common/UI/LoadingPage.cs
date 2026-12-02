@@ -1,5 +1,5 @@
 using DG.Tweening;
-using Project.Common.Tween;
+using Project.Common.Tweening;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -47,8 +47,8 @@ namespace Project.Common.UI
         private Material _irisMaterial;
         private Vector2 _logoPosition;
         private Vector2 _logoPivot;
-        private DG.Tweening.Tween _breathTween;
-        private DG.Tweening.Tween _dotsTween;
+        private Tween _breathTween;
+        private Tween _dotsTween;
         private int _dotCount;
 
         private void Awake()
@@ -122,9 +122,10 @@ namespace Project.Common.UI
                 .SetUpdate(true);
         }
 
-        private DG.Tweening.Tween DiveIntoEye()
+        private Tween DiveIntoEye()
         {
             _logo.DOKill();
+            // Pivot moved onto the eye without moving the image, so the scale zooms into the eye.
             var eyeOffset = Vector2.Scale(_eyePoint - _logo.pivot, _logo.rect.size) * _logo.localScale.x;
             _logo.pivot = _eyePoint;
             _logo.anchoredPosition += eyeOffset;
@@ -135,7 +136,7 @@ namespace Project.Common.UI
                 .SetUpdate(true);
         }
 
-        private DG.Tweening.Tween OpenEye()
+        private Tween OpenEye()
         {
             var fullRadius = 0.5f * new Vector2(Screen.width, Screen.height).magnitude + IrisOverscanPixels;
             return _irisMaterial.DOFloat(fullRadius, RadiusId, _openDuration)

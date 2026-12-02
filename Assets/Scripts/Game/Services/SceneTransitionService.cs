@@ -42,8 +42,10 @@ namespace Project.Game.Services
             try
             {
                 await _loadingPage.ShowAsync();
+                // Before the unload, or pooled objects parented in the old scene die with it.
                 _pools.DespawnAll();
                 await _scenes.SwitchToAsync(sceneName);
+                // Closing the pause popup is also what restores the time scale.
                 _popups.CloseCurrent();
                 _audio.PlayMusic(musicId);
                 await _loadingPage.HideAsync();

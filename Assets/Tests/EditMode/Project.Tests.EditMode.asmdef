@@ -5,6 +5,7 @@
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Project.Core",
+        "Project.Common",
         "Project.Game"
     ],
     "includePlatforms": [

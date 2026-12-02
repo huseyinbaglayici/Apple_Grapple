@@ -6,7 +6,6 @@
         "Project.Common",
         "Unity.TextMeshPro",
         "UnityEngine.UI",
-        "Unity.InputSystem",
         "ScratchCard",
         "DOTween.Modules"
     ],

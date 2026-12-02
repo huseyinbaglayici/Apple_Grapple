@@ -1,7 +1,7 @@
 using DG.Tweening;
 using UnityEngine;
 
-namespace Project.Common.Tween
+namespace Project.Common.Tweening
 {
     public static class TweenPresets
     {

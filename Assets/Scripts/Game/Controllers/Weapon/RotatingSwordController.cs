@@ -1,12 +1,13 @@
 using System.Collections.Generic;
 using DG.Tweening;
-using Project.Common.Tween;
+using Project.Common.Tweening;
 using Project.Core.Audio;
 using Project.Core.Collections;
 using Project.Core.Events;
 using Project.Core.Pooling;
 using Project.Core.Services;
 using Project.Game.Controllers.Unit;
+using Project.Game.Helpers;
 using Project.Game.Models;
 using UnityEngine;
 
@@ -46,7 +47,6 @@ namespace Project.Game.Controllers.Weapon
 
         public SwordGroupController Owner => _owner;
 
-        // Physics delivers a step's triggers after it; a sword despawned earlier in that batch has no owner.
         private bool IsLive => _owner != null && !_isBroken;
 
         public Vector2 ScratchPoint => _content.TransformPoint(_bladeCenter);
@@ -71,7 +71,6 @@ namespace Project.Game.Controllers.Weapon
         {
             _isBroken = false;
             _lastHitUnit = null;
-            // Break() unparents with world scale kept; reset it.
             transform.localScale = Vector3.one;
             _content.localRotation = Quaternion.identity;
         }
@@ -113,7 +112,6 @@ namespace Project.Game.Controllers.Weapon
         {
             if (!otherSword.IsLive || otherSword._owner == _owner) return;
 
-            // Both swords get the trigger; the first one handles the clash.
             var point = (Vector2)(_hitboxTrigger.bounds.center + other.bounds.center) * 0.5f;
             AppServices.Get<PoolService>().Spawn(_clashParticlePrefab, point);
             EventBus<SwordsClashed>.Raise(new SwordsClashed(_owner.OwnerHealth.transform, otherSword._owner.OwnerHealth.transform));

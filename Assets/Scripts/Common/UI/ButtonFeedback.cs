@@ -1,5 +1,5 @@
 using DG.Tweening;
-using Project.Common.Tween;
+using Project.Common.Tweening;
 using Project.Core.Audio;
 using Project.Core.Services;
 using UnityEngine;
@@ -10,6 +10,8 @@ namespace Project.Common.UI
 {
     public sealed class ButtonFeedback : MonoBehaviour, IPointerDownHandler, IPointerUpHandler, IPointerClickHandler
     {
+        public const string ClickSoundId = "ui_click";
+
         private Selectable _selectable;
         private Tweener _tween;
         private TweenCallback _resumeOthers;
@@ -28,7 +30,6 @@ namespace Project.Common.UI
             if (!IsInteractable) return;
             _isPressed = true;
             _tween?.Kill();
-            // Idle loops on this button (e.g. the Play pulse) would fight the press scale.
             DOTween.Pause(transform);
             _tween = TweenPresets.Press(transform);
         }
@@ -44,7 +45,7 @@ namespace Project.Common.UI
         public void OnPointerClick(PointerEventData eventData)
         {
             if (!IsInteractable) return;
-            AppServices.Get<AudioService>().PlaySfx(AudioIds.UiClick);
+            AppServices.Get<AudioService>().PlaySfx(ClickSoundId);
         }
 
         private void OnDisable()

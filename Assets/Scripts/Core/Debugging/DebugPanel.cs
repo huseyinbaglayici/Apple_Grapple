@@ -67,7 +67,7 @@ namespace Project.Core.Debugging
             if (keyboard != null && keyboard.f1Key.wasPressedThisFrame) _open = !_open;
 
             var touch = Touchscreen.current;
-            if (touch != null && touch.touches.Count >= ToggleTouchCount && touch.touches[ToggleTouchCount - 1].press.wasPressedThisFrame) _open = !_open;
+            if (touch != null && touch.touches[ToggleTouchCount - 1].press.wasPressedThisFrame) _open = !_open;
         }
 
         private void OnGUI()

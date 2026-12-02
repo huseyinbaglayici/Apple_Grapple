@@ -6,7 +6,7 @@ namespace Project.Common.UI.Popups
     public sealed class PopupService
     {
         private readonly Transform _root;
-        private readonly Dictionary<PopupBase, PopupBase> _instances = new();
+        private readonly Dictionary<PopupBase, PopupBase> _instancesByPrefab = new();
         private PopupBase _current;
 
         public PopupService(Transform root) => _root = root;
@@ -14,12 +14,12 @@ namespace Project.Common.UI.Popups
         public void Show(PopupBase prefab)
         {
             if (_current != null) return;
-            if (!_instances.TryGetValue(prefab, out var popup))
+            if (!_instancesByPrefab.TryGetValue(prefab, out var popup))
             {
                 popup = Object.Instantiate(prefab, _root, false);
                 popup.name = prefab.name;
                 popup.Closed += OnClosed;
-                _instances[prefab] = popup;
+                _instancesByPrefab[prefab] = popup;
             }
 
             _current = popup;
