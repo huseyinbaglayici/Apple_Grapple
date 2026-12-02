@@ -16,8 +16,8 @@ namespace Project.Game.Controllers.Pickup
         private const int StartCentreAttempts = 32;
         private const float PushStep = 1f;
         private const float MaxPush = 30f;
-        // cos(60deg): runner and chaser must move within 60 degrees of their connecting line.
-        private const float ChaseAlignment = 0.5f;
+        private const float ChaseMaxAngle = 60f;
+        private static readonly float ChaseAlignment = Mathf.Cos(ChaseMaxAngle * Mathf.Deg2Rad);
         private const float MinRunSpeed = 1f;
 
         private readonly List<UnitController> _runners = new();
@@ -36,19 +36,18 @@ namespace Project.Game.Controllers.Pickup
 
         public bool IsInView(Vector2 point) => _isInView(point, _settings.OffscreenMargin);
 
-        public bool FindSpot(Vector2 center, float radius, out Vector2 position) =>
-            Search(center, radius, avoidUnits: true, out position);
+        public bool FindSpot(Vector2 centre, float radius, out Vector2 position) =>
+            Search(centre, radius, avoidUnits: true, out position);
 
-        // A dead unit's swords come out of its body, so drops ignore whoever stands over it.
         public Vector2 FindDropSpot(Vector2 deathPoint, float radius) =>
             Search(deathPoint, radius, avoidUnits: false, out var position) ? position : _area.Clamp(deathPoint);
 
-        private bool Search(Vector2 center, float radius, bool avoidUnits, out Vector2 position)
+        private bool Search(Vector2 centre, float radius, bool avoidUnits, out Vector2 position)
         {
             var reach = Mathf.Max(radius, _settings.MinSpacing);
             for (var attempt = 0; attempt < SpotAttempts; attempt++)
             {
-                position = _area.Clamp(center + Random.insideUnitCircle * reach);
+                position = _area.Clamp(centre + Random.insideUnitCircle * reach);
                 if (IsFree(position, avoidUnits)) return true;
                 reach += _settings.MinSpacing * SpotGrowthPerAttempt;
             }
@@ -57,7 +56,6 @@ namespace Project.Game.Controllers.Pickup
             return false;
         }
 
-        // A bubble inside a unit's sword ring looks like it spawned in the unit.
         private bool IsFree(Vector2 point, bool avoidUnits)
         {
             if (WeaponPickupItemController.DistanceToNearestFree(point) < _settings.MinSpacing) return false;

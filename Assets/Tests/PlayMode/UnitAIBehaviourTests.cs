@@ -18,8 +18,6 @@ using Random = UnityEngine.Random;
 
 namespace Project.Tests
 {
-    // Runs on the real Gameplay scene before the first input: no enemies spawn and bubbles stop,
-    // so each test places only the units and bubbles it needs.
     public sealed class UnitAIBehaviourTests
     {
         private const string EnemyPrefabPath = "Assets/Prefabs/Characters/Enemy.prefab";
@@ -27,6 +25,7 @@ namespace Project.Tests
         private const string EnemyAIConfigPath = "Assets/Configs/Characters/EnemyAI.asset";
 
         private readonly List<UnitAIController> _spawned = new();
+        private readonly List<UnitController> _hidden = new();
         private MapController _map;
 
         [UnitySetUp]
@@ -34,10 +33,9 @@ namespace Project.Tests
         {
             yield return GameplayTestScene.Enter();
             _map = Object.FindFirstObjectByType<MapController>();
-            var units = new List<UnitController>();
-            foreach (var unit in UnitController.Active) units.Add(unit);
-            foreach (var unit in units) unit.gameObject.SetActive(false);
-            RemoveAllBubbles();
+            foreach (var unit in UnitController.Active) _hidden.Add(unit);
+            foreach (var unit in _hidden) unit.gameObject.SetActive(false);
+            GameplayTestScene.RemoveAllBubbles();
             Random.InitState(1);
         }
 
@@ -50,7 +48,9 @@ namespace Project.Tests
                 Object.Destroy(ai.gameObject);
             }
             _spawned.Clear();
-            RemoveAllBubbles();
+            foreach (var unit in _hidden) unit.gameObject.SetActive(true);
+            _hidden.Clear();
+            GameplayTestScene.RemoveAllBubbles();
             yield return null;
         }
 
@@ -102,7 +102,6 @@ namespace Project.Tests
         [UnityTest]
         public IEnumerator FleeingEnemyNearTheFence_ReachesSafeDistance()
         {
-            // Spot where an enemy was seen shaking in place: a step from the fence, threat below.
             var stopDistance = AssetDatabase.LoadAssetAtPath<UnitAIConfig>(EnemyAIConfigPath).Decisions.FleeStopDistance;
             var start = new Vector2(_map.Bounds.xMin + 4.4f, _map.Bounds.yMax - 2.6f);
             var threat = SpawnDummy(start + new Vector2(1.6f, -7.6f), swords: 30);
@@ -150,14 +149,6 @@ namespace Project.Tests
         {
             var prefab = AssetDatabase.LoadAssetAtPath<WeaponPickupItemController>(BubblePrefabPath);
             return AppServices.Get<PoolService>().Spawn(prefab, position);
-        }
-
-        private static void RemoveAllBubbles()
-        {
-            var bubbles = new List<WeaponPickupItemController>();
-            foreach (var bubble in WeaponPickupItemController.Active) bubbles.Add(bubble);
-            var pool = AppServices.Get<PoolService>();
-            foreach (var bubble in bubbles) pool.Despawn(bubble);
         }
 
         private static IEnumerator WaitFor(Func<bool> condition, float timeout)

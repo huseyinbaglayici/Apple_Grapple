@@ -27,7 +27,6 @@ namespace Project.Game.Controllers.Map
         private readonly List<RotatingSwordController> _goneSwords = new();
         private Rect _scratchArea;
         private float _pixelsPerUnit;
-        // Runtime-created; scenes load additively, so Unity never unloads these.
         private Sprite _surfaceSprite;
         private Sprite _rimSprite;
 
@@ -35,10 +34,8 @@ namespace Project.Game.Controllers.Map
         {
             _scratchArea = scratchArea;
             _pixelsPerUnit = _sandTile.pixelsPerUnit * _resolution;
-            // Brush size is in texture pixels.
             _scratchCard.BrushSize *= _resolution;
             transform.position = scratchArea.center;
-            // Must be set before the plugin initializes in Start.
             _surfaceSprite = CreateSurfaceSprite(scratchArea, bounds.min);
             _scratchCard.ScratchSurfaceSprite = _surfaceSprite;
             _scratchCard.Card.OnInitialized += OnCardInitialized;
@@ -48,7 +45,6 @@ namespace Project.Game.Controllers.Map
         private void OnDestroy()
         {
             if (_scratchCard != null) _scratchCard.Card.OnInitialized -= OnCardInitialized;
-            // The rim shares the surface texture (or the plugin's copy), so only its sprite is ours.
             if (_rimSprite != null) Destroy(_rimSprite);
             if (_surfaceSprite != null)
             {
@@ -59,7 +55,6 @@ namespace Project.Game.Controllers.Map
 
         private void OnCardInitialized(ScratchCard card)
         {
-            // Rim is the masked card drawn lower; cut rows that would hang below it.
             var picture = _surfaceRenderer.sprite;
             var cut = Mathf.Clamp(Mathf.CeilToInt(-_rimOffset.y * _pixelsPerUnit), 0, (int)picture.rect.height - 1);
             var rect = new Rect(0f, cut, picture.rect.width, picture.rect.height - cut);
@@ -78,7 +73,6 @@ namespace Project.Game.Controllers.Map
             {
                 if (sword.IsBroken) continue;
                 var point = ToTexturePoint(sword.ScratchPoint);
-                // A pooled sword can move to another unit within a frame; no line from its previous owner.
                 if (_lastScratchPoints.TryGetValue(sword, out var last) && last.Owner == sword.Owner)
                     card.ScratchLine(last.Point, point);
                 else card.ScratchHole(point);
@@ -100,7 +94,6 @@ namespace Project.Game.Controllers.Map
             return CreateRectSprite(texture, new Rect(0, 0, texture.width, texture.height), new Vector2(0.5f, 0.5f));
         }
 
-        // FullRect: a tight mesh on this huge texture takes ~0.1 s to generate.
         private Sprite CreateRectSprite(Texture2D texture, Rect rect, Vector2 pivot) =>
             Sprite.Create(texture, rect, pivot, _pixelsPerUnit, 0, SpriteMeshType.FullRect);
 

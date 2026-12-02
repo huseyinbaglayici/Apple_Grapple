@@ -131,7 +131,6 @@ namespace Project.Editor.Level
             var cluster = bubbles.GetArrayElementAtIndex(bubbles.arraySize - 1);
             cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Point)).vector2Value =
                 MapPointUnder(current.mousePosition);
-            // A new element copies the previous one, or is zeroed when it's the first.
             var count = cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Count));
             count.intValue = Mathf.Max(1, count.intValue);
             current.Use();
@@ -142,11 +141,10 @@ namespace Project.Editor.Level
         {
             if (spawn == null)
             {
-                _picking = null; // enemy list changed under us
+                _picking = null;
                 return;
             }
 
-            // Keeps the click from selecting scene objects.
             HandleUtility.AddDefaultControl(GUIUtility.GetControlID(FocusType.Passive));
             var current = Event.current;
             var click = current.type == EventType.MouseDown && current.button == 0;
@@ -165,7 +163,6 @@ namespace Project.Editor.Level
             Repaint();
         }
 
-        // A ray's origin is the clicked point only in a 2D Scene view; the map plane works in both.
         private static Vector2 MapPointUnder(Vector2 mousePosition)
         {
             var ray = HandleUtility.GUIPointToWorldRay(mousePosition);

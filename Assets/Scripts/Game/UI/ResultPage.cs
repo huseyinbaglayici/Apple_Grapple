@@ -18,6 +18,7 @@ namespace Project.Game.UI
         private const float PopDuration = 0.35f;
         private const float NameplatePopDuration = 0.3f;
         private const float LetterOvershoot = 3f;
+        private const float ConfettiShareOfLetters = 0.5f;
         private const float GlowInDelay = 0.05f;
         private const float GlowInDuration = 0.45f;
         private const float SpotlightDelay = 0.3f;
@@ -133,7 +134,7 @@ namespace Project.Game.UI
                 _sequence.Insert(at, letter.DOAnchorPos(place, PopDuration).SetEase(_letterEase));
             }
 
-            _sequence.InsertCallback(_titleDelay + count * _letterInterval * 0.5f, BurstConfetti);
+            _sequence.InsertCallback(_titleDelay + count * _letterInterval * ConfettiShareOfLetters, BurstConfetti);
         }
 
         private void AddExtras()

@@ -41,7 +41,6 @@ namespace Project.Tests
         public void SpotPastTheFenceIsPulledInside()
         {
             _placement.FindSpot(new Vector2(100f, 100f), _settings.ClusterRadius, out var spot);
-            // Pulled onto the edge at worst, which Rect.Contains counts as outside.
             Assert.That(spot.x, Is.InRange(Area.xMin, Area.xMax));
             Assert.That(spot.y, Is.InRange(Area.yMin, Area.yMax));
         }

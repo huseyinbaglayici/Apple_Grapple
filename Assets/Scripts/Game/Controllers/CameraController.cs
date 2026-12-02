@@ -54,7 +54,6 @@ namespace Project.Game.Controllers
             return Mathf.Abs(offset.x) < halfWidth && Mathf.Abs(offset.y) < halfHeight;
         }
 
-        // Only the followed unit's own clashes; fights elsewhere on screen don't shake it.
         private void OnSwordsClashed(SwordsClashed evt)
         {
             if (!evt.Involves(_target) || Time.time < _nextShakeTime) return;

@@ -32,7 +32,6 @@ namespace Project.Common.UI
 
         private void OnDisable() => Release();
 
-        // Size is final only after the first layout pass and changes with orientation.
         private void OnRectTransformDimensionsChange()
         {
             if (_area != null && !IsHeld) MoveToRestPosition();

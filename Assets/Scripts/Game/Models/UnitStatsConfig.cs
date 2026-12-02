@@ -7,9 +7,11 @@ namespace Project.Game.Models
     {
         [Tooltip("Hits it takes before dying.")]
         [SerializeField, Min(1)] private int _maxHealth = 3;
+        [Tooltip("Units per second.")]
         [SerializeField, Min(0f)] private float _movementSpeed = 6f;
+        [Tooltip("Push speed when hit.")]
         [SerializeField, Min(0f)] private float _knockbackSpeed = 13f;
-        [Tooltip("Units/s² the knockback loses until it stops.")]
+        [Tooltip("Push slowdown, units/s².")]
         [SerializeField, Min(0f)] private float _knockbackDeceleration = 100f;
 
         public int MaxHealth => _maxHealth;

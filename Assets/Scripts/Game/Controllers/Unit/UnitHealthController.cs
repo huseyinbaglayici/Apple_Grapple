@@ -52,7 +52,6 @@ namespace Project.Game.Controllers.Unit
             _unit.Swords.Clear();
             _unit.Swords.gameObject.SetActive(false);
             _unit.enabled = false;
-            // Raised after leaving UnitController.Active so listeners count only the living.
             EventBus<UnitDied>.Raise(new UnitDied(transform.position));
             _feedback.PlayDeath(direction);
         }

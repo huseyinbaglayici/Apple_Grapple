@@ -22,11 +22,9 @@ namespace Project.Core.Events
 
         public static void Raise(T evt)
         {
-            // A copy per call: listeners may subscribe, unsubscribe or raise again while it runs.
             using (ListPool<Action<T>>.Get(out var snapshot))
             {
                 snapshot.AddRange(Handlers);
-                // One failing listener must not stop the others.
                 foreach (var handler in snapshot)
                 {
                     try { handler(evt); }

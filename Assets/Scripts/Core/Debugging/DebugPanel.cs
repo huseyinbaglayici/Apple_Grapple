@@ -93,10 +93,16 @@ namespace Project.Core.Debugging
             foreach (var (label, action) in Actions)
             {
                 if (!GUILayout.Button(label, GUILayout.Height(ButtonHeight))) continue;
-                // A throwing action would otherwise leave the GUILayout areas unbalanced.
-                try { action(); }
-                catch (Exception e) { Debug.LogException(e); }
+                try
+                {
+                    action();
+                }
+                catch (Exception e)
+                {
+                    Debug.LogException(e);
+                }
             }
+
             GUILayout.EndScrollView();
             if (GUILayout.Button("Close", GUILayout.Height(ButtonHeight))) _open = false;
             GUILayout.EndArea();

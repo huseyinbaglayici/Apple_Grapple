@@ -35,7 +35,6 @@ namespace Project.Game.Controllers.Map
             return texture;
         }
 
-        // GPU blit, so pixels are filtered rather than skipped.
         private static Texture2D Scaled(Texture2D source, float scale)
         {
             if (Mathf.Approximately(scale, 1f)) return source;
@@ -53,7 +52,6 @@ namespace Project.Game.Controllers.Map
             return copy;
         }
 
-        // Millions of pixels: copy whole runs, and past the first tile height copy whole rows.
         private static void FillWithTile(Color32[] pixels, int width, int height, Texture2D tile, Vector2Int offset)
         {
             var tilePixels = tile.GetPixels32();

@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 5f6cc8d4603ba164593d532083d4f8df, type: 3}
   m_Name: EnemyUnitStats
   m_EditorClassIdentifier: 
-  _movementSpeed: 2.5
+  _maxHealth: 3
+  _movementSpeed: 3.2
   _knockbackSpeed: 13
   _knockbackDeceleration: 100

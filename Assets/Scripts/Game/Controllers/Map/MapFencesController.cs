@@ -37,10 +37,9 @@ namespace Project.Game.Controllers.Map
             };
         }
 
-        private void CreateRail(SpriteRenderer prefab, Vector2 center, float length, bool horizontal)
+        private void CreateRail(SpriteRenderer prefab, Vector2 centre, float length, bool horizontal)
         {
-            var rail = Instantiate(prefab, center, Quaternion.identity, transform);
-            // Size is in local space, so divide out the prefab scale.
+            var rail = Instantiate(prefab, centre, Quaternion.identity, transform);
             var size = rail.size;
             var scale = rail.transform.lossyScale;
             if (horizontal) size.x = length / scale.x;

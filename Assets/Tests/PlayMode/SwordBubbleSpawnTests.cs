@@ -2,8 +2,6 @@ using System.Collections;
 using System.Collections.Generic;
 using NUnit.Framework;
 using Project.Core.Events;
-using Project.Core.Pooling;
-using Project.Core.Services;
 using Project.Game.Controllers;
 using Project.Game.Controllers.Map;
 using Project.Game.Controllers.Pickup;
@@ -16,7 +14,6 @@ using Random = UnityEngine.Random;
 
 namespace Project.Tests
 {
-    // Runs on the real Gameplay scene before the first input, with only the player on the map.
     public sealed class SwordBubbleSpawnTests
     {
         private MapController _map;
@@ -30,7 +27,7 @@ namespace Project.Tests
             _map = Object.FindFirstObjectByType<MapController>();
             _player = Object.FindFirstObjectByType<UnitFactoryController>().Player;
             _pickups = Object.FindFirstObjectByType<PickupItemFactoryController>();
-            RemoveAllBubbles();
+            GameplayTestScene.RemoveAllBubbles();
             Random.InitState(1);
         }
 
@@ -38,7 +35,7 @@ namespace Project.Tests
         public IEnumerator TearDown()
         {
             _pickups.SetSpawning(false);
-            RemoveAllBubbles();
+            GameplayTestScene.RemoveAllBubbles();
             yield return null;
         }
 
@@ -63,7 +60,6 @@ namespace Project.Tests
         public void DeathDrops_ComeOutOfTheBody_EvenWithTheKillerOnTop()
         {
             var settings = new LevelDataConfig.SwordBubbleSettings();
-            // The killer is the player, standing right where the other unit died.
             var deathPoint = (Vector2)_player.transform.position + Vector2.right * 0.5f;
             EventBus<UnitDied>.Raise(new UnitDied(deathPoint));
 
@@ -94,9 +90,8 @@ namespace Project.Tests
             Assert.IsTrue(HasBubbleAt(single));
             Assert.IsTrue(HasBubbleAt(cluster));
 
-            // Singles come every 1.5-3 s and clusters every 4-7 s when spawning is on.
             _pickups.SetSpawning(true);
-            yield return new WaitForSeconds(5f);
+            yield return new WaitForSeconds(Mathf.Max(settings.SingleInterval.y, settings.ClusterInterval.y));
             Assert.AreEqual(5, WeaponPickupItemController.Active.Count);
         }
 
@@ -105,14 +100,6 @@ namespace Project.Tests
             foreach (var bubble in WeaponPickupItemController.Active)
                 if (Vector2.Distance(bubble.transform.position, point) < 0.01f) return true;
             return false;
-        }
-
-        private static void RemoveAllBubbles()
-        {
-            var bubbles = new List<WeaponPickupItemController>();
-            foreach (var bubble in WeaponPickupItemController.Active) bubbles.Add(bubble);
-            var pool = AppServices.Get<PoolService>();
-            foreach (var bubble in bubbles) pool.Despawn(bubble);
         }
     }
 }

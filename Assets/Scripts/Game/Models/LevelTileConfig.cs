@@ -9,6 +9,7 @@ namespace Project.Game.Models
     public sealed class LevelTileConfig : ScriptableObject
     {
         [SerializeField] private TileBase _gameplayAreaGroundTile;
+        [Tooltip("Chance per cell.")]
         [SerializeField, Range(0f, 1f)] private float _decorationTileChance = 0.1f;
         [SerializeField] private WeightedTile[] _decorationTiles;
 

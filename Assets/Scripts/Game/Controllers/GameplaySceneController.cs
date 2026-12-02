@@ -59,7 +59,6 @@ namespace Project.Game.Controllers
             DebugPanel.AddAction(WinDebugAction, () => ForceFinish(GameState.Won));
             DebugPanel.AddAction(LoseDebugAction, () => ForceFinish(GameState.Lost));
 
-            // UI subscribes in OnEnable, which runs before any Start.
             SetState(GameState.WaitingForInput);
             _playerInput.Pressed += OnFirstInput;
         }
@@ -120,19 +119,8 @@ namespace Project.Game.Controllers
         private void FollowKiller()
         {
             var watched = _units.Player.Health;
-            // Ends: a killer is alive when it kills, so each one down the chain died later.
             while (watched.IsDead && watched.Killer != null) watched = watched.Killer;
-            if (!watched.IsDead)
-            {
-                _camera.SetTarget(watched.transform);
-                return;
-            }
-
-            foreach (var unit in UnitController.Active)
-            {
-                _camera.SetTarget(unit.transform);
-                return;
-            }
+            _camera.SetTarget(watched.transform);
         }
     }
 }

@@ -30,7 +30,6 @@ namespace Project.Core.CameraFit
             if (_screen.x <= 0 || _screen.y <= 0) return;
 
             var aspect = (float)_screen.x / _screen.y;
-            // Orthographic size is half the visible height.
             _camera.orthographicSize = 0.5f * Mathf.Max(_designWidth / aspect, _designHeight);
         }
     }
