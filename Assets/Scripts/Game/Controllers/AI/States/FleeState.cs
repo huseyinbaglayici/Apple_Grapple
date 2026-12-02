@@ -20,7 +20,7 @@ namespace Project.Game.Controllers.AI.States
         {
             if (!Blackboard.HasOpponent)
             {
-                Blackboard.LookAgain = true;
+                Blackboard.ThinkAgain = true;
                 return;
             }
 
@@ -58,18 +58,17 @@ namespace Project.Game.Controllers.AI.States
 
         private float RoomFromThreats(Vector2 point)
         {
-            if (Blackboard.Threats.Count == 0)
-                return Vector2.Distance(point, Blackboard.NearestOpponent.transform.position);
             var room = float.MaxValue;
             foreach (var threat in Blackboard.Threats)
                 room = Mathf.Min(room, Vector2.Distance(point, threat.transform.position));
             return room;
         }
 
-        // Sense already excludes bubbles the opponent is closer to.
+        // When outgunned, Sense already skips bubbles the nearest opponent is closer to.
         private bool TryGrabBubble(Vector2 position, Vector2 away)
         {
-            if (!Blackboard.HasFreeBubble) return false;
+            // Cornered (no way out): any bubble would pass the angle check, even one past the threat.
+            if (away == Vector2.zero || !Blackboard.HasFreeBubble) return false;
             var toBubble = (Vector2)Blackboard.NearestFreeBubble.transform.position - position;
             if (toBubble.magnitude > _settings.GrabDistance || Vector2.Angle(away, toBubble) > _settings.GrabAngle)
                 return false;

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Pool;
 
 namespace Project.Core.Events
 {
@@ -9,7 +10,6 @@ namespace Project.Core.Events
     public static class EventBus<T> where T : struct, IEvent
     {
         private static readonly List<Action<T>> Handlers = new();
-        private static readonly List<Action<T>> Snapshot = new();
 
         static EventBus() => EventBusReset.Register(Handlers.Clear);
 
@@ -22,15 +22,17 @@ namespace Project.Core.Events
 
         public static void Raise(T evt)
         {
-            Snapshot.Clear();
-            Snapshot.AddRange(Handlers);
-            // One failing listener must not stop the others.
-            foreach (var handler in Snapshot)
+            // A copy per call: listeners may subscribe, unsubscribe or raise again while it runs.
+            using (ListPool<Action<T>>.Get(out var snapshot))
             {
-                try { handler(evt); }
-                catch (Exception e) { Debug.LogException(e); }
+                snapshot.AddRange(Handlers);
+                // One failing listener must not stop the others.
+                foreach (var handler in snapshot)
+                {
+                    try { handler(evt); }
+                    catch (Exception e) { Debug.LogException(e); }
+                }
             }
-            Snapshot.Clear();
         }
     }
 

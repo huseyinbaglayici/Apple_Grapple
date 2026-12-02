@@ -11,7 +11,7 @@ namespace Project.Game.Controllers.AI
         public readonly UnitController Unit;
         public readonly MapController Map;
 
-        public float TimeSinceLook;
+        public float TimeSinceThink;
         public int SwordCount;
         public UnitController NearestOpponent;
         public float NearestOpponentDistance;
@@ -24,7 +24,7 @@ namespace Project.Game.Controllers.AI
         public WeaponPickupItemController NearestFreeBubble;
         public float NearestFreeBubbleDistance;
 
-        public bool LookAgain;
+        public bool ThinkAgain;
 
         public Vector2 MoveDirection;
 

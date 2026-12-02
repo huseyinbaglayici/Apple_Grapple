@@ -67,11 +67,13 @@ namespace Project.Game.Controllers.Map
                 }
 
                 var tileRow = Mod(y + offset.y, tile.height) * tile.width;
-                for (int x = 0, tileX = Mod(offset.x, tile.width); x < width; tileX = 0)
+                var tileX = Mod(offset.x, tile.width);
+                for (var x = 0; x < width;)
                 {
                     var run = Mathf.Min(tile.width - tileX, width - x);
                     Array.Copy(tilePixels, tileRow + tileX, pixels, row + x, run);
                     x += run;
+                    tileX = 0;
                 }
             }
         }

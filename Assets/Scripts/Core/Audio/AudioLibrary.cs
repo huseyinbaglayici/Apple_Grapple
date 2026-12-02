@@ -17,7 +17,7 @@ namespace Project.Core.Audio
             [Tooltip("Random pitch per play; (1, 1) keeps the original.")]
             public Vector2 PitchRange = Vector2.one;
 
-            public bool HasClip => Clips.Length > 0 && Clips[0] != null;
+            public bool HasClip => Clips.Length > 0 && Array.TrueForAll(Clips, clip => clip != null);
             public AudioClip PickClip() => Clips[UnityEngine.Random.Range(0, Clips.Length)];
             public float PickPitch() => UnityEngine.Random.Range(PitchRange.x, PitchRange.y);
         }

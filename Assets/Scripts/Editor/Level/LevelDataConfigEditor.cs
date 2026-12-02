@@ -28,9 +28,9 @@ namespace Project.Editor.Level
         [System.NonSerialized] private string _picking;
         [System.NonSerialized] private bool _addingBubbles;
 
-        private void OnEnable() => SceneView.duringSceneGui += OnSceneGUI;
+        private void OnEnable() => SceneView.duringSceneGui += DrawInSceneView;
 
-        private void OnDisable() => SceneView.duringSceneGui -= OnSceneGUI;
+        private void OnDisable() => SceneView.duringSceneGui -= DrawInSceneView;
 
         public override void OnInspectorGUI()
         {
@@ -68,7 +68,7 @@ namespace Project.Editor.Level
                     use.boolValue = false;
         }
 
-        private void OnSceneGUI(SceneView view)
+        private void DrawInSceneView(SceneView view)
         {
             serializedObject.Update();
             DrawMap();
@@ -130,7 +130,7 @@ namespace Project.Editor.Level
             bubbles.InsertArrayElementAtIndex(bubbles.arraySize);
             var cluster = bubbles.GetArrayElementAtIndex(bubbles.arraySize - 1);
             cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Point)).vector2Value =
-                HandleUtility.GUIPointToWorldRay(current.mousePosition).origin;
+                MapPointUnder(current.mousePosition);
             // A new element copies the previous one, or is zeroed when it's the first.
             var count = cluster.FindPropertyRelative(nameof(LevelDataConfig.PlacedCluster.Count));
             count.intValue = Mathf.Max(1, count.intValue);
@@ -156,13 +156,21 @@ namespace Project.Editor.Level
             if (click)
             {
                 spawn.FindPropertyRelative(SpawnPoint).vector2Value =
-                    HandleUtility.GUIPointToWorldRay(current.mousePosition).origin;
+                    MapPointUnder(current.mousePosition);
                 spawn.FindPropertyRelative(UseSpawnPoint).boolValue = true;
             }
 
             _picking = null;
             current.Use();
             Repaint();
+        }
+
+        // A ray's origin is the clicked point only in a 2D Scene view; the map plane works in both.
+        private static Vector2 MapPointUnder(Vector2 mousePosition)
+        {
+            var ray = HandleUtility.GUIPointToWorldRay(mousePosition);
+            new Plane(Vector3.forward, Vector3.zero).Raycast(ray, out var distance);
+            return ray.GetPoint(distance);
         }
 
         private static string SpawnLabel(SerializedProperty spawn)

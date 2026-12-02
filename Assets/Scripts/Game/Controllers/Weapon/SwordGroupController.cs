@@ -96,6 +96,7 @@ namespace Project.Game.Controllers.Weapon
         private void StartRespacing()
         {
             if (_swords.Count == 0) return;
+            // Even slots shifted by the swords' average drift, so together they move as little as possible.
             var reference = _slotAngles[0];
             var drift = 0f;
             for (var i = 0; i < _slotAngles.Count; i++) drift += Mathf.DeltaAngle(reference, _slotAngles[i] - Step * i);

@@ -28,8 +28,10 @@ namespace Project.Core.Audio
             if (_sfxMuted || !TryClip(id, out var entry)) return;
             var source = _sfx[_nextSfx];
             _nextSfx = (_nextSfx + 1) % _sfx.Length;
+            source.clip = entry.PickClip();
+            source.volume = entry.Volume;
             source.pitch = entry.PickPitch();
-            source.PlayOneShot(entry.PickClip(), entry.Volume);
+            source.Play();
         }
 
         public void PlayMusic(string id)

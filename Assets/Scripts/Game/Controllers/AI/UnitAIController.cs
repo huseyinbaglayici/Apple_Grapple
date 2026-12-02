@@ -14,7 +14,7 @@ namespace Project.Game.Controllers.AI
         [SerializeField] private UnitAIConfig _config;
 
         private float _nextThinkTime;
-        private bool _isActive = true;
+        private bool _isThinking = true;
 
         public UnitController Unit { get; private set; }
         public UnitAIBrain Brain { get; private set; }
@@ -33,10 +33,10 @@ namespace Project.Game.Controllers.AI
             Brain.Think();
         }
 
-        public void SetActive(bool active)
+        public void SetThinking(bool thinking)
         {
-            _isActive = active;
-            if (!active) Unit.SetMovementDirection(Vector2.zero);
+            _isThinking = thinking;
+            if (!thinking) Unit.SetMovementDirection(Vector2.zero);
         }
 
         private void Update()
@@ -46,8 +46,8 @@ namespace Project.Game.Controllers.AI
                 enabled = false;
                 return;
             }
-            if (!_isActive) return;
-            if (Time.time >= _nextThinkTime || Brain.Blackboard.LookAgain)
+            if (!_isThinking) return;
+            if (Time.time >= _nextThinkTime || Brain.Blackboard.ThinkAgain)
             {
                 _nextThinkTime = Time.time + _config.ReactionTime * Random.Range(1f - ReactionSpread, 1f + ReactionSpread);
                 Brain.Think();
@@ -57,7 +57,7 @@ namespace Project.Game.Controllers.AI
 
         private void FixedUpdate()
         {
-            if (_isActive) Unit.SetMovementDirection(Brain.Blackboard.MoveDirection);
+            if (_isThinking) Unit.SetMovementDirection(Brain.Blackboard.MoveDirection);
         }
     }
 }

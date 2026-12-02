@@ -1,6 +1,5 @@
 using System.Collections;
 using System.Collections.Generic;
-using Project.Core.Extensions;
 using Project.Core.Pooling;
 using Project.Core.Services;
 using Project.Game.Controllers.AI;
@@ -83,7 +82,8 @@ namespace Project.Game.Controllers.Unit
         private Vector2 NextEnemyPosition()
         {
             _enemyPositions.Clear();
-            foreach (var enemy in _enemies) _enemyPositions.Add(enemy.transform.position);
+            foreach (var enemy in _enemies)
+                if (!enemy.Unit.Health.IsDead) _enemyPositions.Add(enemy.transform.position);
             return _placement.FindEnemySpot(Player.transform.position, Player.FacingDirection, _enemyPositions);
         }
     }

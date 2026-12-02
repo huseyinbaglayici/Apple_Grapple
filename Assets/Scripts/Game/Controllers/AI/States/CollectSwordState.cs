@@ -10,7 +10,7 @@ namespace Project.Game.Controllers.AI.States
         {
             if (!Blackboard.HasFreeBubble)
             {
-                Blackboard.LookAgain = true;
+                Blackboard.ThinkAgain = true;
                 return;
             }
             Blackboard.MoveDirection = ((Vector2)Blackboard.NearestFreeBubble.transform.position - Blackboard.Position).normalized;

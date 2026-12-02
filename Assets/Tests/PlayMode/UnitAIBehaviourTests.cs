@@ -142,7 +142,7 @@ namespace Project.Tests
         private UnitAIController SpawnDummy(Vector2 position, int swords)
         {
             var dummy = SpawnEnemy(position, swords);
-            dummy.SetActive(false);
+            dummy.SetThinking(false);
             return dummy;
         }
 

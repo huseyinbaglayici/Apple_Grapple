@@ -44,6 +44,8 @@ namespace Project.Game.Controllers.Weapon
 
         public bool IsBroken => _isBroken;
 
+        public SwordGroupController Owner => _owner;
+
         // Physics delivers a step's triggers after it; a sword despawned earlier in that batch has no owner.
         private bool IsLive => _owner != null && !_isBroken;
 

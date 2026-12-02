@@ -55,6 +55,7 @@ namespace Project.Game.Controllers.Unit
                     if (!_area.Contains(candidate)) break;
                     var enemyDistance = DistanceToNearest(candidate, enemies);
                     var bubbleDistance = WeaponPickupItemController.DistanceToNearestFree(candidate);
+                    // Nearer the player than any enemy is fine too: the newcomer meets the player first.
                     var spaced = Vector2.Distance(candidate, player) <= enemyDistance ||
                                  enemyDistance >= _settings.MinSpacing;
                     var clear = bubbleDistance >= _settings.BubbleClearance;

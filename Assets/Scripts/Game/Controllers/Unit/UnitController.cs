@@ -45,8 +45,7 @@ namespace Project.Game.Controllers.Unit
             _rigidbody = GetComponent<Rigidbody2D>();
             Health = GetComponent<UnitHealthController>();
             Identity = GetComponent<UnitIdentityController>();
-            // Include inactive: swords are hidden on death but still counted.
-            Swords = GetComponentInChildren<SwordGroupController>(true);
+            Swords = GetComponentInChildren<SwordGroupController>();
         }
 
         private void OnEnable()

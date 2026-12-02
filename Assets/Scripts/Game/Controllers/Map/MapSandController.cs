@@ -23,7 +23,7 @@ namespace Project.Game.Controllers.Map
         [Tooltip("Plain sand around the scratch area; must fill the camera view.")]
         [SerializeField] private Vector2Int _outsidePaddingInCells = new(12, 20);
 
-        private readonly Dictionary<RotatingSwordController, (Vector2 Point, int Frame)> _lastScratchPoints = new();
+        private readonly Dictionary<RotatingSwordController, (Vector2 Point, SwordGroupController Owner, int Frame)> _lastScratchPoints = new();
         private readonly List<RotatingSwordController> _goneSwords = new();
         private Rect _scratchArea;
         private float _pixelsPerUnit;
@@ -78,9 +78,11 @@ namespace Project.Game.Controllers.Map
             {
                 if (sword.IsBroken) continue;
                 var point = ToTexturePoint(sword.ScratchPoint);
-                if (_lastScratchPoints.TryGetValue(sword, out var last)) card.ScratchLine(last.Point, point);
+                // A pooled sword can move to another unit within a frame; no line from its previous owner.
+                if (_lastScratchPoints.TryGetValue(sword, out var last) && last.Owner == sword.Owner)
+                    card.ScratchLine(last.Point, point);
                 else card.ScratchHole(point);
-                _lastScratchPoints[sword] = (point, frame);
+                _lastScratchPoints[sword] = (point, sword.Owner, frame);
             }
 
             foreach (var entry in _lastScratchPoints)

@@ -12,10 +12,10 @@ namespace Project.Game.Controllers.AI.States
         {
             if (!Blackboard.HasOpponent)
             {
-                Blackboard.LookAgain = true;
+                Blackboard.ThinkAgain = true;
                 return;
             }
-            var lead = Blackboard.TimeSinceLook + _settings.PredictionTime;
+            var lead = Blackboard.TimeSinceThink + _settings.PredictionTime;
             var aim = Blackboard.NearestOpponentPosition + Blackboard.NearestOpponentVelocity * lead;
             Blackboard.MoveDirection = (aim - Blackboard.Position).normalized;
         }

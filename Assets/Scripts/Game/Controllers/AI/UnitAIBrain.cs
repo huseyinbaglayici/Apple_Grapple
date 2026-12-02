@@ -30,15 +30,15 @@ namespace Project.Game.Controllers.AI
 
         public void Think()
         {
-            Blackboard.TimeSinceLook = 0f;
-            Blackboard.LookAgain = false;
+            Blackboard.TimeSinceThink = 0f;
+            Blackboard.ThinkAgain = false;
             Sense();
             Decide();
         }
 
         public void Tick(float deltaTime)
         {
-            Blackboard.TimeSinceLook += deltaTime;
+            Blackboard.TimeSinceThink += deltaTime;
             if (State == UnitAIStateType.Wander) _bubbleSearchBonus += _settings.BubbleSearchGrowth * deltaTime;
             _stateMachine.Tick(deltaTime);
         }
@@ -103,7 +103,8 @@ namespace Project.Game.Controllers.AI
             var chaseDistance = current == UnitAIStateType.Attack
                 ? _settings.AttackGiveUpDistance
                 : _settings.AttackNoticeDistance;
-            var wantsToAttack = mySwords > 0 && Blackboard.NearestOpponentDistance <= chaseDistance;
+            var wantsToAttack = mySwords > 0 && !Blackboard.IsOutgunned &&
+                                Blackboard.NearestOpponentDistance <= chaseDistance;
 
             var wantsSwords = mySwords < _settings.CollectBelowSwordCount &&
                               Blackboard.NearestFreeBubbleDistance <= _settings.BubbleNoticeDistance + _bubbleSearchBonus;

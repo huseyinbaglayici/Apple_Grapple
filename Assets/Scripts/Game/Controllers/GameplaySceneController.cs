@@ -87,16 +87,15 @@ namespace Project.Game.Controllers
 
             if (_state != GameState.Playing || _finishRoutine != null) return;
             if (_units.Player.Health.IsDead)
-                _finishRoutine = StartCoroutine(FinishRoutine(_loseDelay));
+                _finishRoutine = StartCoroutine(FinishRoutine(GameState.Lost, _loseDelay));
             else if (_units.AllEnemiesSpawned && UnitController.Active.Count == 1)
-                _finishRoutine = StartCoroutine(FinishRoutine(_winDelay));
+                _finishRoutine = StartCoroutine(FinishRoutine(GameState.Won, _winDelay));
         }
 
-        // Decided after the delay: dying in the same clash as the last enemy is a loss.
-        private IEnumerator FinishRoutine(float delay)
+        private IEnumerator FinishRoutine(GameState result, float delay)
         {
             yield return new WaitForSeconds(delay);
-            SetState(_units.Player.Health.IsDead ? GameState.Lost : GameState.Won);
+            SetState(result);
         }
 
         private void ForceFinish(GameState state)
@@ -111,7 +110,7 @@ namespace Project.Game.Controllers
             _state = state;
             _playerInput.SetActive(state is GameState.WaitingForInput or GameState.Playing);
             _units.SetSpawning(state == GameState.Playing);
-            foreach (var enemy in _units.Enemies) enemy.SetActive(state is GameState.Playing or GameState.Lost);
+            foreach (var enemy in _units.Enemies) enemy.SetThinking(state is GameState.Playing or GameState.Lost);
             _pickups.SetSpawning(state is GameState.Playing or GameState.Lost);
             if (state == GameState.Lost) FollowKiller();
             if (state is GameState.Won or GameState.Lost) AppServices.Get<ProgressService>().CompleteOnboarding();
@@ -121,9 +120,8 @@ namespace Project.Game.Controllers
         private void FollowKiller()
         {
             var watched = _units.Player.Health;
-            // Bounded: two units can kill each other in the same clash.
-            for (var i = 0; i <= _units.Enemies.Count && watched.IsDead && watched.Killer != null; i++)
-                watched = watched.Killer;
+            // Ends: a killer is alive when it kills, so each one down the chain died later.
+            while (watched.IsDead && watched.Killer != null) watched = watched.Killer;
             if (!watched.IsDead)
             {
                 _camera.SetTarget(watched.transform);

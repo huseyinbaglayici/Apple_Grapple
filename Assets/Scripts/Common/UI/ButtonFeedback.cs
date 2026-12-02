@@ -28,6 +28,7 @@ namespace Project.Common.UI
             if (!IsInteractable) return;
             _isPressed = true;
             _tween?.Kill();
+            // Idle loops on this button (e.g. the Play pulse) would fight the press scale.
             DOTween.Pause(transform);
             _tween = TweenPresets.Press(transform);
         }
@@ -48,9 +49,9 @@ namespace Project.Common.UI
 
         private void OnDisable()
         {
-            if (_tween.IsActive())
+            if (_isPressed || _tween.IsActive())
             {
-                _tween.Kill();
+                _tween?.Kill();
                 DOTween.Play(transform);
             }
             _isPressed = false;
