@@ -15,8 +15,6 @@ namespace Project.Tests
 {
     public static class GameplayTestScene
     {
-        private const string StarterScene = "Starter";
-
         public static IEnumerator Enter()
         {
             if (Object.FindFirstObjectByType<BootSceneController>() == null)

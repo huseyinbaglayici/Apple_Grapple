@@ -1,5 +1,3 @@
-// Full-screen UI cover with a round hole in the middle of the screen; growing the hole opens the view like an eye.
-// Drawn per pixel, so the edge stays sharp at any size.
 Shader "UI/IrisHole"
 {
     Properties
