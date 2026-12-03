@@ -5,6 +5,7 @@ using Project.Core.Pooling;
 using Project.Core.Services;
 using Project.Game.Controllers;
 using Project.Game.Controllers.Pickup;
+using Project.Game.Controllers.Player;
 using Project.Game.Helpers;
 using Project.Game.Services;
 using UnityEngine;
@@ -23,12 +24,7 @@ namespace Project.Tests
                 yield return null;
             }
             yield return SwitchTo(SceneNames.Gameplay, flow => flow.GoToGameplayAsync());
-        }
-
-        public static IEnumerator Reload()
-        {
-            yield return SwitchTo(SceneNames.Menu, flow => flow.GoToMenuAsync());
-            yield return SwitchTo(SceneNames.Gameplay, flow => flow.GoToGameplayAsync());
+            Object.FindFirstObjectByType<PlayerJoystickController>().SetActive(false);
         }
 
         public static void RemoveAllBubbles()
