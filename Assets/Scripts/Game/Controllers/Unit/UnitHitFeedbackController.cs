@@ -8,34 +8,34 @@ namespace Project.Game.Controllers.Unit
 {
     public sealed class UnitHitFeedbackController : MonoBehaviour
     {
+        private static readonly int FlashId = Shader.PropertyToID("_Flash");
+        private static readonly int DissolveId = Shader.PropertyToID("_Dissolve");
+
+        [Tooltip("Body parts drawn with the Game/UnitSprite shader.")]
         [SerializeField] private SpriteRenderer[] _flashRenderers;
-        [Tooltip("Draws a sprite as a flat white silhouette.")]
-        [SerializeField] private Material _flashMaterial;
         [SerializeField, Min(0f)] private float _flashDuration = 0.13f;
 
         [Header("Death")]
         [Tooltip("Not Content: Content is flipped for facing.")]
         [SerializeField] private Transform _visual;
+        [Tooltip("Body parts and shadow drawn with the Game/UnitSprite shader.")]
+        [SerializeField] private SpriteRenderer[] _dissolveRenderers;
         [SerializeField, Min(0f)] private float _deathSlideDistance = 3.3f;
         [SerializeField, Min(0f)] private float _deathSlideDuration = 0.34f;
-        [SerializeField, Min(0f)] private float _deathShrinkDuration = 0.5f;
+        [SerializeField, Min(0f)] private float _deathDissolveDuration = 0.5f;
         [SerializeField] private float _deathTilt = 45f;
 
-        private Material[] _defaultMaterials;
+        private MaterialPropertyBlock _block;
         private Tween _flashTween;
 
-        private void Awake()
-        {
-            _defaultMaterials = new Material[_flashRenderers.Length];
-            for (var i = 0; i < _flashRenderers.Length; i++) _defaultMaterials[i] = _flashRenderers[i].sharedMaterial;
-        }
+        private void Awake() => _block = new MaterialPropertyBlock();
 
         public void PlayHit()
         {
             AppServices.Get<AudioService>().PlaySfx(AudioIds.UnitHit);
             _flashTween?.Kill();
-            SetFlash(true);
-            _flashTween = DOVirtual.DelayedCall(_flashDuration, () => SetFlash(false), ignoreTimeScale: false)
+            _flashTween = DOVirtual.Float(1f, 0f, _flashDuration, flash => SetProperty(_flashRenderers, FlashId, flash))
+                .SetEase(Ease.InQuad)
                 .SetLink(gameObject);
         }
 
@@ -45,16 +45,20 @@ namespace Project.Game.Controllers.Unit
             var target = transform.position + (Vector3)(direction.normalized * _deathSlideDistance);
             DOTween.Sequence()
                 .Insert(0f, transform.DOMove(target, _deathSlideDuration).SetEase(Ease.OutCubic))
-                .Insert(0f, _visual.DOScale(Vector3.zero, _deathShrinkDuration).SetEase(Ease.OutQuad))
-                .Insert(0f, _visual.DOLocalRotate(new Vector3(0f, 0f, tilt), _deathShrinkDuration, RotateMode.LocalAxisAdd))
+                .Insert(0f, _visual.DOLocalRotate(new Vector3(0f, 0f, tilt), _deathDissolveDuration, RotateMode.LocalAxisAdd))
+                .Insert(0f, DOVirtual.Float(0f, 1f, _deathDissolveDuration, dissolve => SetProperty(_dissolveRenderers, DissolveId, dissolve)))
                 .SetLink(gameObject)
                 .OnComplete(() => gameObject.SetActive(false));
         }
 
-        private void SetFlash(bool on)
+        private void SetProperty(SpriteRenderer[] renderers, int propertyId, float value)
         {
-            for (var i = 0; i < _flashRenderers.Length; i++)
-                _flashRenderers[i].sharedMaterial = on ? _flashMaterial : _defaultMaterials[i];
+            foreach (var spriteRenderer in renderers)
+            {
+                spriteRenderer.GetPropertyBlock(_block);
+                _block.SetFloat(propertyId, value);
+                spriteRenderer.SetPropertyBlock(_block);
+            }
         }
     }
 }

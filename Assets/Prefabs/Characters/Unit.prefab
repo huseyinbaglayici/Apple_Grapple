@@ -441,12 +441,16 @@ MonoBehaviour:
   - {fileID: 5915949145837331488}
   - {fileID: 913362272962991869}
   - {fileID: 2923338235733071813}
-  _flashMaterial: {fileID: 2100000, guid: 2e022c8dddc5202449ccf3ef788b51ae, type: 2}
   _flashDuration: 0.13
   _visual: {fileID: 1817156189383649323}
+  _dissolveRenderers:
+  - {fileID: 5915949145837331488}
+  - {fileID: 913362272962991869}
+  - {fileID: 2923338235733071813}
+  - {fileID: 3570011261695964630}
   _deathSlideDistance: 3.3
   _deathSlideDuration: 0.34
-  _deathShrinkDuration: 0.5
+  _deathDissolveDuration: 0.5
   _deathTilt: 45
 --- !u!1 &2115135977361637700
 GameObject:
@@ -578,7 +582,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: c75d9ef21d816c2468c35df60ce8e6de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -744,7 +748,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: c75d9ef21d816c2468c35df60ce8e6de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -899,7 +903,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: c75d9ef21d816c2468c35df60ce8e6de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -1241,7 +1245,7 @@ SpriteRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 10754, guid: 0000000000000000f000000000000000, type: 0}
+  - {fileID: 2100000, guid: c75d9ef21d816c2468c35df60ce8e6de, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
