@@ -2590,7 +2590,7 @@ MonoBehaviour:
   _starfishPerSquareUnit: 0.01
   _resolution: 0.5
   _rimOffset: {x: 0, y: -0.16}
-  _outsidePaddingInCells: {x: 12, y: 20}
+  _outsidePaddingInCells: {x: 46, y: 20}
 --- !u!1 &4981883713618362326
 GameObject:
   m_ObjectHideFlags: 0

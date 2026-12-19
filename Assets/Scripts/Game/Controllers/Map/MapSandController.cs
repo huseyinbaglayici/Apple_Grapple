@@ -22,7 +22,7 @@ namespace Project.Game.Controllers.Map
         [SerializeField, Range(0.25f, 1f)] private float _resolution = 0.5f;
         [SerializeField] private Vector2 _rimOffset = new(0f, -0.16f);
         [Tooltip("Plain sand around the scratch area; must fill the camera view.")]
-        [SerializeField] private Vector2Int _outsidePaddingInCells = new(12, 20);
+        [SerializeField] private Vector2Int _outsidePaddingInCells = new(46, 20);
 
         private readonly Dictionary<Component, (Vector2 Point, SwordGroupController Owner, int Frame)>
             _lastScratchPoints = new();
