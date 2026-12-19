@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using Project.Game.Controllers.Unit;
 using Project.Game.Controllers.Weapon;
 using ScratchCardAsset;
 using UnityEngine;
@@ -23,8 +24,10 @@ namespace Project.Game.Controllers.Map
         [Tooltip("Plain sand around the scratch area; must fill the camera view.")]
         [SerializeField] private Vector2Int _outsidePaddingInCells = new(12, 20);
 
-        private readonly Dictionary<RotatingSwordController, (Vector2 Point, SwordGroupController Owner, int Frame)> _lastScratchPoints = new();
-        private readonly List<RotatingSwordController> _goneSwords = new();
+        private readonly Dictionary<Component, (Vector2 Point, SwordGroupController Owner, int Frame)>
+            _lastScratchPoints = new();
+
+        private readonly List<Component> _inactiveSources = new();
         private Rect _scratchArea;
         private float _pixelsPerUnit;
         private Sprite _surfaceSprite;
@@ -69,20 +72,36 @@ namespace Project.Game.Controllers.Map
         {
             var card = _scratchCard.Card;
             var frame = Time.frameCount;
+            foreach (var unit in UnitController.Active)
+            {
+                if (unit.Health.IsDead) continue;
+                Scratch(unit, unit.transform.position, radiusScale: unit.Stats.ScratchRadiusScale);
+            }
+
             foreach (var sword in RotatingSwordController.Active)
             {
                 if (sword.IsBroken) continue;
-                var point = ToTexturePoint(sword.ScratchPoint);
-                if (_lastScratchPoints.TryGetValue(sword, out var last) && last.Owner == sword.Owner)
-                    card.ScratchLine(last.Point, point);
-                else card.ScratchHole(point);
-                _lastScratchPoints[sword] = (point, sword.Owner, frame);
+                Scratch(sword, sword.ScratchPoint, sword.Owner);
             }
 
             foreach (var entry in _lastScratchPoints)
-                if (entry.Value.Frame != frame) _goneSwords.Add(entry.Key);
-            foreach (var sword in _goneSwords) _lastScratchPoints.Remove(sword);
-            _goneSwords.Clear();
+                if (entry.Value.Frame != frame)
+                    _inactiveSources.Add(entry.Key);
+            foreach (var source in _inactiveSources) _lastScratchPoints.Remove(source);
+            _inactiveSources.Clear();
+
+            void Scratch(Component source, Vector2 worldPoint, SwordGroupController owner = null,
+                float radiusScale = 1f)
+            {
+                var point = ToTexturePoint(worldPoint);
+                if (_lastScratchPoints.TryGetValue(source, out var last) && last.Owner == owner)
+                {
+                    if (last.Point != point) card.ScratchLine(last.Point, point, radiusScale, radiusScale);
+                }
+                else card.ScratchHole(point, radiusScale);
+
+                _lastScratchPoints[source] = (point, owner, frame);
+            }
         }
 
         private Vector2 ToTexturePoint(Vector2 world) => (world - _scratchArea.min) * _pixelsPerUnit;

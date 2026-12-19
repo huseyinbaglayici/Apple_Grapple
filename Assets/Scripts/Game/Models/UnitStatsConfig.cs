@@ -13,10 +13,13 @@ namespace Project.Game.Models
         [SerializeField, Min(0f)] private float _knockbackSpeed = 13f;
         [Tooltip("Push slowdown, units/s².")]
         [SerializeField, Min(0f)] private float _knockbackDeceleration = 100f;
+        [Tooltip("Sand scratch radius relative to the default brush.")]
+        [SerializeField, Range(0.05f, 1f)] private float _scratchRadiusScale = 0.75f;
 
         public int MaxHealth => _maxHealth;
         public float MovementSpeed => _movementSpeed;
         public float KnockbackSpeed => _knockbackSpeed;
         public float KnockbackDeceleration => _knockbackDeceleration;
+        public float ScratchRadiusScale => _scratchRadiusScale;
     }
 }

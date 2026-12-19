@@ -16,3 +16,4 @@ MonoBehaviour:
   _movementSpeed: 3.2
   _knockbackSpeed: 13
   _knockbackDeceleration: 100
+  _scratchRadiusScale: 0.75
