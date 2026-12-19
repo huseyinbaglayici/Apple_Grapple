@@ -1,6 +1,7 @@
 using DG.Tweening;
 using Project.Common.Tweening;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Project.Common.UI
 {
@@ -14,6 +15,8 @@ namespace Project.Common.UI
         private const float FakeProgressCap = 0.95f;
         private const float FastFillDuration = 0.15f;
 
+        [SerializeField] private AspectRatioFitter _artwork;
+        [SerializeField] private Image _backdrop;
         [SerializeField] private RectTransform _barFill;
         [Tooltip("If loading ends sooner, the bar fills up by this many seconds after the screen appeared.")]
         [SerializeField, Min(0f)] private float _minShowDuration = 1.5f;
@@ -23,6 +26,23 @@ namespace Project.Common.UI
         private float _shownAt;
 
         private void Awake() => _group = GetComponent<CanvasGroup>();
+
+        private void OnEnable() => UpdateArtwork();
+
+        private void OnRectTransformDimensionsChange()
+        {
+            if (isActiveAndEnabled) UpdateArtwork();
+        }
+
+        private void UpdateArtwork()
+        {
+            var rect = ((RectTransform)transform).rect;
+            var showSides = rect.width > rect.height * _artwork.aspectRatio;
+            _artwork.aspectMode = showSides
+                ? AspectRatioFitter.AspectMode.FitInParent
+                : AspectRatioFitter.AspectMode.EnvelopeParent;
+            _backdrop.enabled = showSides;
+        }
 
         private void OnDestroy() => _fillTween?.Kill();
 
