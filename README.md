@@ -2,7 +2,7 @@
 
 ## Teslim sonrası iyileştirmeler
 
-Bu dalda yatay ekranlarda açılış logosunun kesilmesini, menü öğelerinin üst üste gelmesini ve sonuç ekranındaki
+Bu branch’te yatay ekranlarda açılış logosunun kesilmesini, menü öğelerinin üst üste gelmesini ve sonuç ekranındaki
 düğmenin ekran dışına taşmasını düzelttim. Oyuncu ve düşmanlar artık yürüdükleri yerde kumda iz bırakıyor.
 
 ### Açılış ve ana menü · 16:9
@@ -31,28 +31,16 @@ Ekran genişledikçe arayüzün kullanabileceği yatay alan artıyor. Menüdeki 
 | --- | --- |
 | ![Solda kumun bittiği yerde yeşil bir şerit görünüyor](docs/screenshots/play-before.png) | ![Soldaki boşluk kumla kaplı ve düşmanın izlediği yol kumda görünüyor](docs/screenshots/play-after.png) |
 
-Oyuncu ve düşmanlar için iz yarıçapını `UnitStatsConfig` üzerinden ayrı ayrı ayarlayabilirsiniz. Üç profilde de
-başlangıç değeri kılıç fırçasının %75'i. Kamera oyuncuyu çite kadar takip ettiğinde 21:9 ekranda zeminin bitmemesi
-için her iki yandaki düz kum payını 12 hücreden 46 hücreye çıkardım. Çitin dışındaki kazılabilir alan hâlâ 4 hücre.
+Player ve enemy'lerin kumda bıraktığı izin genişliğini `UnitStatsConfig`'e taşıdım.
+21:9'da çite yaklaşınca haritanın kenarı görünüyordu, dışarıdaki kum alanını genişlettim.
 
-<details>
-<summary>Görüntüler nasıl alındı?</summary>
+## Branch Dağılımı
 
-İlk teslim (`1370d77`) ve bu dal (`36088df`) için Unity 6000.0.85f2 ile ayrı Windows derlemeleri aldım.
-Aynı rastgele sayı tohumu ve 1280 × 720 çözünürlükle çalıştırdım. Geçici çekim kodu, zafer ekranını
-oyunun mevcut sonuç akışıyla açtı ve görüntüleri Unity kamerasından kaydetti. Çekim kodu projeye dahil değil.
-
-</details>
-
-## Dal kapsamı
-
-- `main` — istenen case: player + 3 enemy, sword bubble toplama, çarpışan kılıçların ikisinin de kırılması, 4 state'li
-  enemy AI (Wander/CollectSword/Attack/Flee), rastgele tile yerleşimi ve ScratchCard ile kum kazıma; ek olarak boot
-  loading, menü, pause/settings, win/lose ekranları, level inspector'ı, AI gizmo'ları ve unit testler.
-- `feat/game-feel-shaders` — ekstralar: hit flash, death dissolve, bubble wobble ve grass sway shader'ları. Referans
-  videodaki feel'dan uzaklaştırdığı için main dışında tuttum.
-- `feat/post-submission-improvements` — İlk teslim üzerine ekran uyumu ve kum izleri eklendi. Shader denemeleri
-  kendi dalında kaldı.
+| Branch | İçerik |
+| --- | --- |
+| `main` | İlk teslim. Oyuncu ve üç düşman, dört durumlu düşman yapay zekâsı, kılıç toplama ve çarpışma, kum kazıma, menüler, editör araçları ve testler. |
+| `feat/post-submission-improvements` | Yatay ekran uyumu, açılış görseli için bulanık arka plan, geniş ekranlarda kum alanı ve karakter izleri. |
+| `feat/game-feel-shaders` | Hit flash, death dissolve, bubble wobble ve grass sway efektleri. |
 
 ## How to Run
 
@@ -114,7 +102,6 @@ registry'sine kaydettim. MonoBehaviour'lar Instantiate edilince constructor arg�
 bağımlılıklar `Init` üzerinden geçiyor.
 
 ```csharp
-// BootSceneController.cs — Awake(): servisler tek yerde kurulur
 AppServices.Register(_audio);
 AppServices.Register(new SettingsService(_audio));
 AppServices.Register(pools);
@@ -127,7 +114,6 @@ AppServices.Register(flow);
 kendinden güçlü rakibe saldırabiliyordu.
 
 ```csharp
-// UnitStrengthRules.cs
 public static bool IsOutgunned(int mySwords, int theirSwords) =>
     theirSwords > 0 && (mySwords == 0 || theirSwords - mySwords >= ClearLead);
 ```
@@ -136,7 +122,6 @@ public static bool IsOutgunned(int mySwords, int theirSwords) =>
 fikir değiştiriyordu.
 
 ```csharp
-// UnitAIBrain.cs — Decide(): eşik mevcut state'e göre seçilir
 var fleeDistance = current == UnitAIStateType.Flee
     ? _settings.FleeStopDistance
     : _settings.FleeStartDistance;
@@ -156,7 +141,6 @@ kovalanan unit varsa yeni küme %70 ihtimalle onun kaçtığı yönde spawn oluy
 diye.
 
 ```csharp
-// SwordBubblePlacement.cs — FindNewClusterCentre(): kovalanan varsa küme onun önüne
 var aheadOfRunner = _runners.Count > 0 && Random.value < _settings.AheadOfRunnerChance;
 var target = aheadOfRunner ? _runners[Random.Range(0, _runners.Count)] : PickWeighted();
 ```
