@@ -1,12 +1,58 @@
 # Apple Grapple Case Study
 
-## Scope
+## Teslim sonrası iyileştirmeler
+
+Bu dalda yatay ekranlarda açılış logosunun kesilmesini, menü öğelerinin üst üste gelmesini ve sonuç ekranındaki
+düğmenin ekran dışına taşmasını düzelttim. Oyuncu ve düşmanlar artık yürüdükleri yerde kumda iz bırakıyor.
+
+### Açılış ve ana menü · 16:9
+
+| İlk teslim · `main` | Teslim sonrası · `feat/post-submission-improvements` |
+| --- | --- |
+| ![İlk teslimde açılış logosu üstten kesiliyor](docs/screenshots/boot-before.png) | ![Açılış görseli tam boy görünüyor, yanları bulanık fon dolduruyor](docs/screenshots/boot-after.png) |
+| ![İlk teslimde yatay ana menü](docs/screenshots/menu-before.png) | ![Yatay ana menüde başlık, karakter ve Play düğmesi](docs/screenshots/menu-after.png) |
+
+**Açılış** — Yatay ekranda `Fit In Parent` görseli oranını bozmadan ekrana sığdırıyor. Yan boşlukları önceden
+hazırlanmış bulanık bir fon dolduruyor. Dikey 9:16 ekranda önceki tam ekran yerleşimi korunuyor.
+
+### Oyun içi yönlendirme ve sonuç ekranı · 16:9
+
+| İlk teslim | Teslim sonrası |
+| --- | --- |
+| ![Yönlendirme oyuncuyu kapatıyor ve el ekranın altında kesiliyor](docs/screenshots/hud-before.png) | ![Oyuncu, yönlendirme ve el aynı anda görünüyor](docs/screenshots/hud-after.png) |
+| ![Victory başlığı ve Continue düğmesi ekrana sığmıyor](docs/screenshots/win-before.png) | ![Victory başlığı ve Continue düğmesi tamamen görünüyor](docs/screenshots/win-after.png) |
+
+**Arayüz** — Açılış, menü, oyun içi HUD ve sonuç ekranlarında Canvas Scaler'ın `Expand` ayarını kullandım.
+Ekran genişledikçe arayüzün kullanabileceği yatay alan artıyor. Menüdeki desen bu alanı tekrar ederek dolduruyor.
+
+### Kum izleri ve geniş ekran desteği
+
+| İlk teslim · Çitin solunda zemin bitiyor | Teslim sonrası · Kum ekranın kenarına kadar uzanıyor |
+| --- | --- |
+| ![Solda kumun bittiği yerde yeşil bir şerit görünüyor](docs/screenshots/play-before.png) | ![Soldaki boşluk kumla kaplı ve düşmanın izlediği yol kumda görünüyor](docs/screenshots/play-after.png) |
+
+Oyuncu ve düşmanlar için iz yarıçapını `UnitStatsConfig` üzerinden ayrı ayrı ayarlayabilirsiniz. Üç profilde de
+başlangıç değeri kılıç fırçasının %75'i. Kamera oyuncuyu çite kadar takip ettiğinde 21:9 ekranda zeminin bitmemesi
+için her iki yandaki düz kum payını 12 hücreden 46 hücreye çıkardım. Çitin dışındaki kazılabilir alan hâlâ 4 hücre.
+
+<details>
+<summary>Görüntüler nasıl alındı?</summary>
+
+İlk teslim (`1370d77`) ve bu dal (`36088df`) için Unity 6000.0.85f2 ile ayrı Windows derlemeleri aldım.
+Aynı rastgele sayı tohumu ve 1280 × 720 çözünürlükle çalıştırdım. Geçici çekim kodu, zafer ekranını
+oyunun mevcut sonuç akışıyla açtı ve görüntüleri Unity kamerasından kaydetti. Çekim kodu projeye dahil değil.
+
+</details>
+
+## Dal kapsamı
 
 - `main` — istenen case: player + 3 enemy, sword bubble toplama, çarpışan kılıçların ikisinin de kırılması, 4 state'li
   enemy AI (Wander/CollectSword/Attack/Flee), rastgele tile yerleşimi ve ScratchCard ile kum kazıma; ek olarak boot
   loading, menü, pause/settings, win/lose ekranları, level inspector'ı, AI gizmo'ları ve unit testler.
 - `feat/game-feel-shaders` — ekstralar: hit flash, death dissolve, bubble wobble ve grass sway shader'ları. Referans
   videodaki feel'dan uzaklaştırdığı için main dışında tuttum.
+- `feat/post-submission-improvements` — İlk teslim üzerine ekran uyumu ve kum izleri eklendi. Shader denemeleri
+  kendi dalında kaldı.
 
 ## How to Run
 
@@ -39,8 +85,8 @@ sürüklenen joystick ile veriliyor; F1 debug panelini açar.
   (`PlayerJoystickController` / `UnitAIController`).
 - **Weapon** — `SwordGroupController` kılıçları gövdenin etrafında eşit açıyla döndürür; `RotatingSwordController` başka
   bir kılıca değerse ikisi de kırılır, gövdeye değerse hit sayılır.
-- **Map** — Tile'ları rastgele döşer ve çitleri kurar; `MapSandController` her kılıcın taradığı alanı ScratchCard ile
-  kazır.
+- **Map** — Tile'ları rastgele döşer ve çitleri kurar. `MapSandController` kılıçların, oyuncunun ve düşmanların
+  son konumlarını ayrı ayrı takip edip izlerini ScratchCard ile çizer.
 - **Pickup** — `PickupItemFactoryController` başlangıç kümelerini, oyun içi rastgele spawn'ları ve ölen unit'ten çıkan 3
   bubble'ı `PoolService` üzerinden spawn eder; ölüm drop'ları katile emilir.
 - **Core** — EventBus, pooling, state machine, save/settings ve audio. Katmanlar ayrı assembly'lerde, bağımlılık tek
@@ -136,6 +182,7 @@ Runner'dan koşulur. UI ve sahne akışı kapsam dışı; davranış play üzeri
 ## Notlar
 
 - **Tool'lar** — Skill olarak Graphify ve Caveman kullandım.
-- **Asset'ler** — Boot ekranındaki bootstrap image'ı ve loading bar asset'ini store'daki Apple Grapple'dan aldım.
+- **Asset'ler** — Boot ekranındaki ana görseli ve yükleme çubuğunu mağazadaki Apple Grapple'dan aldım.
+  Yatay ekrandaki bulanık fonu, açılış ekranının renklerini referans alarak yapay zekâyla oluşturdum.
 - **Mimari** — Daha önce Parking Loop'u deconstruct edip mimarisini incelemiştim. Bu yüzden sistemi sizin yapınızı
   benimseyerek, KISS ve SRP prensipleriyle, eskiden yazdığım template'i entegre ederek kurdum.
